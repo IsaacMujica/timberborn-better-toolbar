@@ -1,0 +1,7 @@
+{
+  "ToolbarSectionSpec": {
+    "Id": "Example.Basics",
+    "Order": 100,
+    "Entries": [ "Path", "Stairs.Folktails", "Stairs.IronTeeth", "g:Storage" ]
+  }
+}

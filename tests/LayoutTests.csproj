@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Plain checks for the layout logic (no game DLLs): dotnet run -project tests/LayoutTests.csproj -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="LayoutTests.cs;../src/ToolbarLayout.cs;../src/ToolbarSettings.cs;../src/GroupFilter.cs;../src/BuildingTypes.cs;../src/DropGeometry.cs" />
+  </ItemGroup>
+</Project>

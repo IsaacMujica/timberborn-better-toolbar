@@ -1,0 +1,4 @@
+.build/
+staging/
+bin/
+obj/

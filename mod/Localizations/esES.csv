@@ -1,0 +1,108 @@
+ID,Text,Comment
+BetterToolbar.Edit,Editar barra de herramientas,Tooltip of the pencil button (edit mode off)
+BetterToolbar.Done,Terminar edición,Tooltip of the pencil button (edit mode on)
+BetterToolbar.EditHint,"Modo edición: - oculta un botón, + lo vuelve a mostrar, * fija una herramienta en favoritos. Arrastra un botón para moverlo dentro de su fila, o a la barra de favoritos para fijarlo. Los botones ocultos siguen atenuados hasta que pulses Terminar edición.",Edit mode help line
+BetterToolbar.Grip,"Pasa el cursor para abrir edición, búsqueda y recientes. Arrastra para mover esta barra a cualquier lugar; suéltala cerca de la barra de herramientas para acoplarla.",Tooltip of the six-dot handle of the quick bar
+BetterToolbar.ShowAll,Mostrar todo,Edit mode button that unhides every button
+BetterToolbar.Reset,Restablecer,Edit mode button that clears the layout (order returns to stock on the next load)
+BetterToolbar.Search,Buscar edificios,Search field hint
+BetterToolbar.Results,Encontrados:,Label before search results
+BetterToolbar.Recent,Recientes:,Label before recently used tools
+BetterToolbar.NoResults,Sin coincidencias,Shown when the search finds nothing
+BetterToolbar.NoFavorites,Fija herramientas con * o arrástralas aquí,Shown in edit mode when there are no favorites
+BetterToolbar.HideTip,Ocultar o mostrar este botón,Badge tooltip
+BetterToolbar.PinTip,Fijar o quitar de favoritos,Badge tooltip
+BetterToolbar.Unpin,Quitar de favoritos,Badge tooltip
+BetterToolbar.SettingSplitGroups,Dividir grupos grandes en filas,Mod setting name
+BetterToolbar.SettingSplitGroupsTooltip,"Activado: un grupo con muchos edificios se abre como una cuadrícula alineada a la izquierda con filas parejas. Desactivado: cada grupo se abre en una sola fila, como en el juego base.",Mod setting tooltip
+BetterToolbar.SettingMaxPerRow,Máximo de edificios por fila,Mod setting name
+BetterToolbar.SettingMaxPerRowTooltip,"0 = tan ancho como la barra. Un grupo más ancho que esto se divide en las menos filas que quepan, con los edificios repartidos (31 con máximo 10: 8, 8, 8, 7).",Mod setting tooltip
+BetterToolbar.SettingRowPerMod,Edificios de mods en filas propias,Mod setting name
+BetterToolbar.SettingRowPerModTooltip,"En un grupo dividido, los edificios se agrupan por mod: primero el juego base, luego cada mod en una fila nueva. Requiere ""Dividir grupos grandes en filas"".",Mod setting tooltip
+BetterToolbar.SettingGroupRows,Filas de botones de grupo,Mod setting name
+BetterToolbar.SettingGroupRowsTooltip,Filas usadas para los botones de grupo en el centro de la barra.,Mod setting tooltip
+BetterToolbar.SettingBarWidth,Ancho de la barra,Mod setting name
+BetterToolbar.SettingBarWidthTooltip,"0 = automático (al menos 18 botones). Se pueden arrastrar los bordes de la barra para cambiar su tamaño.",Mod setting tooltip
+BetterToolbar.ResizeTip,Arrastra para cambiar el tamaño de la barra. Doble clic: tamaño automático.,Tooltip of the toolbar's edges
+BetterToolbar.SettingShowQuickBar,Mostrar barra rápida,Mod setting name
+BetterToolbar.SettingShowQuickBarTooltip,"La barra sobre la barra de herramientas con favoritos, herramientas recientes y búsqueda. El botón Editar sigue disponible mientras editas.",Mod setting tooltip
+BetterToolbar.SettingQuickBarAlwaysOpen,Mantener abierta la barra rápida,Mod setting name
+BetterToolbar.SettingQuickBarAlwaysOpenTooltip,"Muestra siempre el botón editar, el cuadro de búsqueda y las herramientas recientes. Desactivado: aparecen al pasar el cursor por el asa de la barra rápida o mientras las usas.",Mod setting tooltip
+BetterToolbar.SettingShowSearch,Mostrar cuadro de búsqueda,Mod setting name
+BetterToolbar.SettingShowSearchTooltip,"Busca edificios por nombre; Enter elige la primera coincidencia y Escape la borra.",Mod setting tooltip
+BetterToolbar.SettingRecentCount,Herramientas recientes mostradas,Mod setting name
+BetterToolbar.SettingRecentCountTooltip,Cuántas herramientas usadas recientemente muestra la barra rápida. 0 = ninguna.,Mod setting tooltip
+BetterToolbar.SectionTip,Haz clic para contraer o expandir esta sección,Section title tooltip
+BetterToolbar.HideSectionTip,Ocultar o mostrar toda esta sección,Badge tooltip
+BetterToolbar.SettingFilterBySource,Filtrar por origen,Mod setting name
+BetterToolbar.SettingFilterBySourceTooltip,Muestra un filtro por cada origen (juego base o mod) encima de un grupo con edificios de más de un origen.,Mod setting tooltip
+BetterToolbar.SettingFilterByType,Filtrar por tipo,Mod setting name
+BetterToolbar.SettingFilterByTypeTooltip,Muestra un filtro por cada tipo de edificio (materiales o líquidos en almacenamiento) encima de un grupo con más de un tipo.,Mod setting tooltip
+BetterToolbar.SettingFilterMinBuildings,Mínimo de edificios para filtros,Mod setting name
+BetterToolbar.SettingFilterMinBuildingsTooltip,Los grupos con menos edificios que esto no muestran la franja de filtros.,Mod setting tooltip
+BetterToolbar.SettingNewLook,Aspecto nuevo,Mod setting name
+BetterToolbar.SettingNewLookTooltip,"Fondo verde azulado sólido con bordes de madera en la barra inferior, y botones de grupo centrados.",Mod setting tooltip
+BetterToolbar.SettingBackgroundColor,Color de fondo,Mod setting name
+BetterToolbar.SettingBackgroundColorTooltip,"Color y transparencia detrás de la barra, del grupo abierto y de la barra rápida. Totalmente transparente deja solo los iconos. Necesita ""Aspecto nuevo"".",Mod setting tooltip
+BetterToolbar.SettingBorderColor,Color del borde,Mod setting name
+BetterToolbar.SettingBorderColorTooltip,"Color y transparencia del borde alrededor de la barra. Necesita ""Aspecto nuevo"".",Mod setting tooltip
+BetterToolbar.Transparency,Transparencia,Label of the transparency steps in the settings box
+BetterToolbar.ColorCodeTip,"Código de color (RRGGBB). Presiona Enter para aplicar.",Tooltip of the color code field
+BetterToolbar.ColorBarTip,"Haz clic o arrastra para elegir un color: de izquierda a derecha cambia el color, de arriba abajo lo oscurece.",Tooltip of the color bar
+BetterToolbar.ColorDefault,Predeterminado,Button that puts back the default color
+BetterToolbar.Settings,Ajustes de Better Toolbar,Title of the settings panel above the toolbar
+BetterToolbar.SettingsTip,Ajustes,Tooltip of the gear button
+BetterToolbar.Auto,Automático,Max per row and toolbar width shown when set to 0
+BetterToolbar.On,Activado,Tooltip of a settings button that is on
+BetterToolbar.Off,Desactivado,Tooltip of a settings button that is off
+BetterToolbar.Count,{0} edificios,Group header: number of buildings
+BetterToolbar.CountOf,{0} de {1} edificios,Group header: buildings shown while a filter is active
+BetterToolbar.BaseGame,Juego base,Filter tooltip: source name of the base game
+BetterToolbar.FilterTip,Clic: mostrar solo estos. Clic derecho: ocultarlos o mostrarlos. Doble clic: mostrar todo.,Filter tooltip
+BetterToolbar.FilterEditTip,Haz clic para renombrar. Arrastra para reordenar. Suelta un edificio aquí para moverlo a este filtro.,Filter tooltip while editing
+BetterToolbar.FilterHideTip,Quitar o restaurar este filtro,Badge tooltip on a filter while editing
+BetterToolbar.FilterNew,Nombre del nuevo filtro,Filter name field hint
+BetterToolbar.FilterAdd,Añadir filtro,Button that adds a custom filter
+BetterToolbar.FilterRename,Renombrar,Button that renames the selected filter
+BetterToolbar.HideQuickBarConfirm,Haz clic otra vez para ocultar. Vuelve a activarla en Mod Settings.,Line shown before the quick bar is hidden
+BetterToolbar.Type.paths,"Caminos, escaleras y puertas",Building type filter name
+BetterToolbar.Type.platforms,Plataformas,Building type filter name
+BetterToolbar.Type.bridges,Puentes y salientes,Building type filter name
+BetterToolbar.Type.transport,Tirolinas y tubotransporte,Building type filter name
+BetterToolbar.Type.dams,Presas y diques,Building type filter name
+BetterToolbar.Type.gates,Compuertas y válvulas,Building type filter name
+BetterToolbar.Type.barriers,Barreras,Building type filter name
+BetterToolbar.Type.terrain,Terreno y explosivos,Building type filter name
+BetterToolbar.Type.materials,Materiales,Building type filter name
+BetterToolbar.Type.ingredients,Ingredientes,Building type filter name
+BetterToolbar.Type.liquids,Líquidos,Building type filter name
+BetterToolbar.Type.underground,Subterráneo,Building type filter name
+BetterToolbar.Type.aboveground,Sobre el suelo,Building type filter name
+BetterToolbar.Type.homes,Viviendas,Building type filter name
+BetterToolbar.Type.pods,Módulos de crianza,Building type filter name
+BetterToolbar.Type.growing,Cultivo y recolección,Building type filter name
+BetterToolbar.Type.cooking,Cocina,Building type filter name
+BetterToolbar.Type.clean,Agua limpia,Building type filter name
+BetterToolbar.Type.moving,Agua en movimiento,Building type filter name
+BetterToolbar.Type.badwater,Aguamala,Building type filter name
+BetterToolbar.Type.trees,Árboles,Building type filter name
+BetterToolbar.Type.workshops,Talleres,Building type filter name
+BetterToolbar.Type.mining,Minería y chatarra,Building type filter name
+BetterToolbar.Type.smelting,Fundición,Building type filter name
+BetterToolbar.Type.generators,Generadores,Building type filter name
+BetterToolbar.Type.network,Ejes y almacenamiento,Building type filter name
+BetterToolbar.Type.research,Investigación,Building type filter name
+BetterToolbar.Type.bots,Robots,Building type filter name
+BetterToolbar.Type.sensors,Sensores,Building type filter name
+BetterToolbar.Type.logic,Interruptores y lógica,Building type filter name
+BetterToolbar.Type.signals,Señales y acciones,Building type filter name
+BetterToolbar.Type.web,Enlaces web,Building type filter name
+BetterToolbar.Type.social,Vida social,Building type filter name
+BetterToolbar.Type.fun,Diversión,Building type filter name
+BetterToolbar.Type.care,Salud e higiene,Building type filter name
+BetterToolbar.Type.plants,Plantas,Building type filter name
+BetterToolbar.Type.lights,Luces,Building type filter name
+BetterToolbar.Type.roofs,Techos,Building type filter name
+BetterToolbar.Type.walls,Muros y vallas,Building type filter name
+BetterToolbar.Type.seats,Asientos,Building type filter name
+BetterToolbar.Type.signs,Estatuas y letreros,Building type filter name

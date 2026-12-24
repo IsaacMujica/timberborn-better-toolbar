@@ -1,0 +1,108 @@
+ID,Text,Comment
+BetterToolbar.Edit,Edit toolbar,Tooltip of the pencil button (edit mode off)
+BetterToolbar.Done,Done editing,Tooltip of the pencil button (edit mode on)
+BetterToolbar.EditHint,"Edit mode: - hides a button, + shows it again, * pins a tool to favorites. Drag a button to move it within its row, or onto the favorites bar to pin it. Hidden buttons stay faded until you press Done.",Edit mode help line
+BetterToolbar.Grip,"Hover to open edit, search and recent. Drag to move this bar anywhere; drop it near the toolbar to dock it.",Tooltip of the six-dot handle of the quick bar
+BetterToolbar.ShowAll,Show all,Edit mode button that unhides every button
+BetterToolbar.Reset,Reset,Edit mode button that clears the layout (order returns to stock on the next load)
+BetterToolbar.Search,Search buildings,Search field hint
+BetterToolbar.Results,Found:,Label before search results
+BetterToolbar.Recent,Recent:,Label before recently used tools
+BetterToolbar.NoResults,No match,Shown when the search finds nothing
+BetterToolbar.NoFavorites,Pin tools with * or drag them here,Shown in edit mode when there are no favorites
+BetterToolbar.HideTip,Hide or show this button,Badge tooltip
+BetterToolbar.PinTip,Pin to or unpin from favorites,Badge tooltip
+BetterToolbar.Unpin,Remove from favorites,Badge tooltip
+BetterToolbar.SettingSplitGroups,Split big groups into rows,Mod setting name
+BetterToolbar.SettingSplitGroupsTooltip,"On: a group with many buildings opens as a left-aligned grid of even rows. Off: every group opens as one row, like the base game.",Mod setting tooltip
+BetterToolbar.SettingMaxPerRow,Max buildings per row,Mod setting name
+BetterToolbar.SettingMaxPerRowTooltip,"0 = as wide as the toolbar. A group wider than this splits into the fewest rows that fit, with the buildings spread evenly (31 with max 10: 8, 8, 8, 7).",Mod setting tooltip
+BetterToolbar.SettingRowPerMod,Mod buildings on their own rows,Mod setting name
+BetterToolbar.SettingRowPerModTooltip,"In a split group, buildings are grouped by mod: base game first, then each mod starting on a new row. Needs ""Split big groups into rows"".",Mod setting tooltip
+BetterToolbar.SettingGroupRows,Group button rows,Mod setting name
+BetterToolbar.SettingGroupRowsTooltip,Rows used for the group buttons in the middle of the toolbar.,Mod setting tooltip
+BetterToolbar.SettingBarWidth,Toolbar width,Mod setting name
+BetterToolbar.SettingBarWidthTooltip,"0 = automatic (at least 18 buttons). The edges of the toolbar can be dragged to resize it.",Mod setting tooltip
+BetterToolbar.ResizeTip,Drag to resize the toolbar. Double-click: automatic size.,Tooltip of the toolbar's edges
+BetterToolbar.SettingShowQuickBar,Show quick bar,Mod setting name
+BetterToolbar.SettingShowQuickBarTooltip,"The bar above the toolbar with favorites, recent tools and search. The Edit button stays reachable while editing.",Mod setting tooltip
+BetterToolbar.SettingQuickBarAlwaysOpen,Keep quick bar open,Mod setting name
+BetterToolbar.SettingQuickBarAlwaysOpenTooltip,"Always show the edit button, search box and recent tools. Off: they show when you hover the quick bar's grip or while you use them.",Mod setting tooltip
+BetterToolbar.SettingShowSearch,Show search box,Mod setting name
+BetterToolbar.SettingShowSearchTooltip,Search buildings by name; Enter picks the first match and Escape clears it.,Mod setting tooltip
+BetterToolbar.SettingRecentCount,Recent tools shown,Mod setting name
+BetterToolbar.SettingRecentCountTooltip,How many recently used tools the quick bar shows. 0 = none.,Mod setting tooltip
+BetterToolbar.SectionTip,Click to collapse or expand this section,Section title tooltip
+BetterToolbar.HideSectionTip,Hide or show this whole section,Badge tooltip
+BetterToolbar.SettingFilterBySource,Filter by source,Mod setting name
+BetterToolbar.SettingFilterBySourceTooltip,Show a filter for each source (base game or mod) above a group with buildings from more than one source.,Mod setting tooltip
+BetterToolbar.SettingFilterByType,Filter by type,Mod setting name
+BetterToolbar.SettingFilterByTypeTooltip,Show a filter for each building type (materials or liquids in Storage) above a group with more than one type.,Mod setting tooltip
+BetterToolbar.SettingFilterMinBuildings,Min buildings for filters,Mod setting name
+BetterToolbar.SettingFilterMinBuildingsTooltip,Groups with fewer buildings than this show no filter strip.,Mod setting tooltip
+BetterToolbar.SettingNewLook,New look,Mod setting name
+BetterToolbar.SettingNewLookTooltip,"A solid teal background with wood edges on the bottom bar, and centred group buttons.",Mod setting tooltip
+BetterToolbar.SettingBackgroundColor,Background color,Mod setting name
+BetterToolbar.SettingBackgroundColorTooltip,"Color and transparency behind the toolbar, the open group and the quick bar. Fully transparent leaves only the icons. Needs ""New look"".",Mod setting tooltip
+BetterToolbar.SettingBorderColor,Border color,Mod setting name
+BetterToolbar.SettingBorderColorTooltip,"Color and transparency of the edge around the toolbar. Needs ""New look"".",Mod setting tooltip
+BetterToolbar.Transparency,Transparency,Label of the transparency steps in the settings box
+BetterToolbar.ColorCodeTip,"Color code (RRGGBB). Press Enter to apply.",Tooltip of the color code field
+BetterToolbar.ColorBarTip,"Click or drag to choose a color: left to right changes the color, top to bottom makes it darker.",Tooltip of the color bar
+BetterToolbar.ColorDefault,Default,Button that puts back the default color
+BetterToolbar.Settings,Better Toolbar settings,Title of the settings panel above the toolbar
+BetterToolbar.SettingsTip,Settings,Tooltip of the gear button
+BetterToolbar.Auto,Auto,Max per row and toolbar width shown when set to 0
+BetterToolbar.On,On,Tooltip of a settings button that is on
+BetterToolbar.Off,Off,Tooltip of a settings button that is off
+BetterToolbar.Count,{0} buildings,Group header: number of buildings
+BetterToolbar.CountOf,{0} of {1} buildings,Group header: buildings shown while a filter is active
+BetterToolbar.BaseGame,Base game,Filter tooltip: source name of the base game
+BetterToolbar.FilterTip,Click: show only these. Right-click: hide or show them. Double-click: show everything.,Filter tooltip
+BetterToolbar.FilterEditTip,Click to rename. Drag to reorder. Drop a building here to move it to this filter.,Filter tooltip while editing
+BetterToolbar.FilterHideTip,Remove or restore this filter,Badge tooltip on a filter while editing
+BetterToolbar.FilterNew,New filter name,Filter name field hint
+BetterToolbar.FilterAdd,Add filter,Button that adds a custom filter
+BetterToolbar.FilterRename,Rename,Button that renames the selected filter
+BetterToolbar.HideQuickBarConfirm,Click again to hide. Turn it back on in Mod Settings.,Line shown before the quick bar is hidden
+BetterToolbar.Type.paths,"Paths, stairs and gates",Building type filter name
+BetterToolbar.Type.platforms,Platforms,Building type filter name
+BetterToolbar.Type.bridges,Bridges and overhangs,Building type filter name
+BetterToolbar.Type.transport,Ziplines and tubeways,Building type filter name
+BetterToolbar.Type.dams,Dams and levees,Building type filter name
+BetterToolbar.Type.gates,Floodgates and valves,Building type filter name
+BetterToolbar.Type.barriers,Barriers,Building type filter name
+BetterToolbar.Type.terrain,Terrain and explosives,Building type filter name
+BetterToolbar.Type.materials,Materials,Building type filter name
+BetterToolbar.Type.ingredients,Ingredients,Building type filter name
+BetterToolbar.Type.liquids,Liquids,Building type filter name
+BetterToolbar.Type.underground,Underground,Building type filter name
+BetterToolbar.Type.aboveground,Above ground,Building type filter name
+BetterToolbar.Type.homes,Homes,Building type filter name
+BetterToolbar.Type.pods,Breeding pods,Building type filter name
+BetterToolbar.Type.growing,Growing and gathering,Building type filter name
+BetterToolbar.Type.cooking,Cooking,Building type filter name
+BetterToolbar.Type.clean,Clean water,Building type filter name
+BetterToolbar.Type.moving,Moving water,Building type filter name
+BetterToolbar.Type.badwater,Badwater,Building type filter name
+BetterToolbar.Type.trees,Trees,Building type filter name
+BetterToolbar.Type.workshops,Workshops,Building type filter name
+BetterToolbar.Type.mining,Mining and scrap,Building type filter name
+BetterToolbar.Type.smelting,Smelting,Building type filter name
+BetterToolbar.Type.generators,Generators,Building type filter name
+BetterToolbar.Type.network,Shafts and storage,Building type filter name
+BetterToolbar.Type.research,Research,Building type filter name
+BetterToolbar.Type.bots,Bots,Building type filter name
+BetterToolbar.Type.sensors,Sensors,Building type filter name
+BetterToolbar.Type.logic,Switches and logic,Building type filter name
+BetterToolbar.Type.signals,Signals and actions,Building type filter name
+BetterToolbar.Type.web,Web links,Building type filter name
+BetterToolbar.Type.social,Social life,Building type filter name
+BetterToolbar.Type.fun,Fun,Building type filter name
+BetterToolbar.Type.care,Health and hygiene,Building type filter name
+BetterToolbar.Type.plants,Plants,Building type filter name
+BetterToolbar.Type.lights,Lights,Building type filter name
+BetterToolbar.Type.roofs,Roofs,Building type filter name
+BetterToolbar.Type.walls,Walls and fences,Building type filter name
+BetterToolbar.Type.seats,Seats,Building type filter name
+BetterToolbar.Type.signs,Statues and signs,Building type filter name

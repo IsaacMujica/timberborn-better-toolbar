@@ -1,0 +1,9 @@
+{
+  "ToolbarSubgroupSpec": {
+    "Id": "Example.Pumps",
+    "ToolGroupId": "BlockObjectToolGroupSpec.Water",
+    "TitleLocKey": "Example.PumpsFilter",
+    "Order": 100,
+    "Buildings": [ "WaterPump.Folktails", "WaterPump.IronTeeth" ]
+  }
+}

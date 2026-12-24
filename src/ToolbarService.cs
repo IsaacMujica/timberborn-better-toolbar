@@ -7,6 +7,7 @@ using Timberborn.BlockObjectTools;
 using Timberborn.AssetSystem;
 using Timberborn.BlueprintSystem;
 using Timberborn.CoreUI;
+using Timberborn.Debugging;
 using Timberborn.EntitySystem;
 using Timberborn.Localization;
 using Timberborn.SingletonSystem;
@@ -1261,6 +1262,18 @@ namespace TimberbornBetterToolbar
             RebuildButtons();
             RebuildGroupPanel();
             RefreshSettingsBox();
+            WrapRowsSoon();
+        }
+
+        [OnEvent]
+        public void OnDevModeToggled(DevModeToggledEvent devModeToggledEvent) => WrapRowsSoon();
+
+        // Buttons were shown or hidden. A wrapped row has a fixed width, so its own geometry may not change and its
+        // callback may not run: count again once the new styles are resolved.
+        private void WrapRowsSoon()
+        {
+            if (!_ready) return;
+            _barRoot.schedule.Execute(() => { if (_items.Count > 0) ApplyRows(); }).ExecuteLater(50);
         }
 
         // Small corner buttons on each managed button: hide/show (left) and pin/unpin (right).

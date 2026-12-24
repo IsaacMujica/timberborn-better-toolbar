@@ -190,7 +190,7 @@ namespace TimberbornBetterToolbar
                 swatch.style.backgroundColor = ToColor(color);
                 if (field != null) field.SetValueWithoutNotify(RgbText(color));
             }));
-            row.Add(TextButton(T("BetterToolbar.ColorDefault"), () => ToolbarSettings.Change(option.Key, option.Default)));
+            row.Add(TextButton(T("BetterToolbar.ColorDefault"), () => ToolbarSettings.Change(option.Key, option.BaseGame)));
 
             field = new TextField { name = "BetterToolbarColorField", value = RgbText(option.Value) };
             field.AddToClassList("text-field");

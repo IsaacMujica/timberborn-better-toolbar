@@ -4,6 +4,8 @@ Better Toolbar is a Timberborn mod that makes the bottom toolbar yours. Hide the
 
 [Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3860876701) · [All my Timberborn mods](https://github.com/IsaacMujica/timberborn-mods)
 
+![The quick bar: favorites, search and recent tools above the toolbar](pictures/03-quick-bar.gif)
+
 ## What it does for players
 
 - Hide groups and buildings you don't use.
@@ -25,7 +27,9 @@ It changes nothing in your saves. Your layout is stored once and used for all of
 
 ### Edit mode
 
-The pencil button in the quick bar starts it. **-** hides a group or building, **+** shows it again, and **\*** pins a tool to favorites. Hidden buttons stay faded while you edit and disappear when you press Done. "Show all" and "Reset" undo your changes.
+The pencil button in the quick bar starts it. **-** hides a group or building, **+** shows it again, and **\*** pins a tool to favorites. Hidden buttons stay faded while you edit and disappear when you click the pencil again. "Show all" and "Reset" undo your changes.
+
+![Hiding buildings in edit mode and bringing them back](pictures/01-edit-hide.gif)
 
 ### Dragging
 
@@ -36,26 +40,38 @@ It works in and out of edit mode. A press that moves less than 10 pixels stays a
 - A copy of the button follows the mouse, and a gold line shows where it will land.
 - The game's next and previous tool keys skip hidden buttons and follow your order.
 
+![Dragging a group to a new place in the toolbar](pictures/02-drag.gif)
+
 ### Rows
 
-A group wider than the toolbar opens as a left-aligned grid with even rows. Base game buildings come first, then each mod's buildings start a new row. The mod is read from the game's own record of where each blueprint came from.
+A group wider than the toolbar opens as a left-aligned grid with even rows. Base game buildings come first, then each mod's buildings start a new row. The mod is read from the game's own record of where each blueprint came from. The rows are counted again when you hide or show buttons.
+
+![The Storage group in rows, with the base game first and mod buildings below](pictures/04-group-rows.png)
 
 ### Quick bar
 
 It holds the favorites and a six-dot grip. Point at the grip to open the pencil, the gear, the search box and the recent tools. In the search box, Enter picks the first match and Escape clears it. Drag the grip to move the bar anywhere, or drop it within 40 pixels of the toolbar to dock it.
 
-### Filters above a group
+### Filters in an open group
 
-When a group is open, a strip of icons sits above its buildings. The first half filters by source (the base game, then each mod) and the second half by type, such as materials or liquids in Storage.
+When a group is open, a strip of icons sits between its buildings and the toolbar. The first half filters by source (the base game, then each mod) and the second half by type, such as materials or liquids in Storage.
 
 - Click a filter to show only its buildings. Double-click to show everything.
 - Right-click a filter to hide its buildings, or to show them again.
 - In edit mode you can hide, rename and reorder filters, or add your own. Drag a building onto a type filter to give it that type.
 - The strip shows only when a group has enough buildings and at least two filters.
 
+![Showing only liquid storage, hiding a mod, and showing everything again](pictures/06-filters.gif)
+
 ### Look and size
 
 The new look is a solid teal background with wood edges, centered group rows and a gold edge on the open group. Drag the toolbar's sides, top or corners to resize it, and double-click an edge to go back to the automatic size. Turning **New look** off brings back the base game look.
+
+![Resizing the toolbar by its edge, then going back to the automatic size](pictures/05-resize.gif)
+
+You can also pick your own background and border colors in the settings: click or drag on the color bar, type a color code, or change the transparency in steps of 10%. The toolbar changes when you let go. **Default** sets the base game toolbar's look: brown, 20% transparent and without a border.
+
+![Choosing colors and transparency, then Default](pictures/08-colors.gif)
 
 ### Where your layout is stored
 
@@ -68,6 +84,8 @@ The mod patches seven game methods: loading the bottom bar, a button's visibilit
 ## Settings
 
 The gear button next to the pencil opens them in the game. Changes are saved at once.
+
+![Opening the settings and changing the rows and the look](pictures/07-gear.gif)
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -167,7 +185,7 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.6.4. The version history is in the Workshop page's Change Notes.
+- Version described: 0.6.6. The version history is in the Workshop page's Change Notes.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.

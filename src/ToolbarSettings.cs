@@ -18,7 +18,10 @@ namespace TimberbornBetterToolbar
         public int Default { get; }
         public int Value { get; internal set; }
 
-        internal ToolbarOption(string key, bool isBool, int min, int max, int def, bool isColor = false)
+        // Colors only: what the "Default" button sets, the look of the base game's own toolbar.
+        public int BaseGame { get; }
+
+        internal ToolbarOption(string key, bool isBool, int min, int max, int def, bool isColor = false, int baseGame = 0)
         {
             Key = key;
             IsBool = isBool;
@@ -26,6 +29,7 @@ namespace TimberbornBetterToolbar
             Min = min;
             Max = max;
             Default = def;
+            BaseGame = baseGame;
             Value = def;
         }
     }
@@ -34,14 +38,19 @@ namespace TimberbornBetterToolbar
     // Defaults apply when Mod Settings is not installed.
     public static class ToolbarSettings
     {
+        // The stock toolbar (game 1.1.2.9), measured from screenshots of the same view with and without it: brown, 20%
+        // transparent, with no edge (the wood color stays, fully transparent).
+        public const int BaseGameBackground = 0x443A22CC;
+        public const int BaseGameBorder = unchecked((int)0x977D5200);
+
         private static readonly List<ToolbarOption> _options = new List<ToolbarOption>
         {
             new ToolbarOption("FilterBySource", true, 0, 1, 1),
             new ToolbarOption("FilterByType", true, 0, 1, 1),
             new ToolbarOption("FilterMinBuildings", false, 2, 40, 6),
             new ToolbarOption("NewLook", true, 0, 1, 1),
-            new ToolbarOption("BackgroundColor", false, int.MinValue, int.MaxValue, unchecked((int)0x11302EFF), true),
-            new ToolbarOption("BorderColor", false, int.MinValue, int.MaxValue, unchecked((int)0x977D52FF), true),
+            new ToolbarOption("BackgroundColor", false, int.MinValue, int.MaxValue, unchecked((int)0x11302EFF), true, BaseGameBackground),
+            new ToolbarOption("BorderColor", false, int.MinValue, int.MaxValue, unchecked((int)0x977D52FF), true, BaseGameBorder),
             new ToolbarOption("SplitGroups", true, 0, 1, 1),
             new ToolbarOption("MaxPerRow", false, 0, 30, 0),
             new ToolbarOption("RowPerMod", true, 0, 1, 1),

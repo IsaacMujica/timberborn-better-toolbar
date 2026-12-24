@@ -2,7 +2,7 @@
   <!-- Game and Harmony DLLs are referenced in place (Private=false); nothing from the game is copied into this repo or the package. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.6.4.0</Version>
+    <Version>0.6.6.0</Version>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <LangVersion>latest</LangVersion>
     <!-- No path of the build PC in the DLL. -->
@@ -15,7 +15,7 @@
     <Compile Include="src/**/*.cs" />
   </ItemGroup>
   <ItemGroup>
-    <GameReference Include="Bindito.Core;UnityEngine.CoreModule;UnityEngine.UIElementsModule;UnityEngine.TextRenderingModule;UnityEngine.InputLegacyModule;Unity.InputSystem;Timberborn.ModManagerScene;Timberborn.SingletonSystem;Timberborn.BottomBarSystem;Timberborn.ToolButtonSystem;Timberborn.ToolSystem;Timberborn.ToolSystemUI;Timberborn.BlockObjectTools;Timberborn.BlockSystem;Timberborn.BlueprintSystem;Timberborn.EntitySystem;Timberborn.CoreUI;Timberborn.Localization;Timberborn.Common;Timberborn.AssetSystem;Timberborn.TooltipSystem;System.Collections.Immutable;Timberborn.NeedSpecs;Timberborn.InputSystem" />
+    <GameReference Include="Bindito.Core;UnityEngine.CoreModule;UnityEngine.UIElementsModule;UnityEngine.TextRenderingModule;UnityEngine.InputLegacyModule;Unity.InputSystem;Timberborn.ModManagerScene;Timberborn.SingletonSystem;Timberborn.BottomBarSystem;Timberborn.ToolButtonSystem;Timberborn.ToolSystem;Timberborn.ToolSystemUI;Timberborn.BlockObjectTools;Timberborn.BlockSystem;Timberborn.BlueprintSystem;Timberborn.EntitySystem;Timberborn.CoreUI;Timberborn.Localization;Timberborn.Common;Timberborn.AssetSystem;Timberborn.TooltipSystem;Timberborn.Debugging;System.Collections.Immutable;Timberborn.NeedSpecs;Timberborn.InputSystem" />
     <Reference Include="@(GameReference)" HintPath="$(TimberbornManagedDirectory)/%(Identity).dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(TimberbornHarmonyDirectory)/0Harmony.dll" Private="false" />
   </ItemGroup>

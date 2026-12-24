@@ -216,6 +216,8 @@ internal static class LayoutTests
                 "100% transparency survives Hex and TryHex: " + ToolbarSettings.Hex(invisible));
         }
         Check(!ToolbarSettings.TryHex("12345", 0, out _) && !ToolbarSettings.TryHex("GGGGGG", 0, out _) && !ToolbarSettings.TryHex("", 0, out _) && !ToolbarSettings.TryHex(null, 0, out _), "bad hex text is refused");
+        Check(ToolbarSettings.Transparency(ToolbarSettings.BaseGameBackground) == 20 && ToolbarSettings.Transparency(ToolbarSettings.BaseGameBorder) == 100, "Default button: the stock bar's 20% and no edge");
+        Check(ToolbarSettings.Options.Where(o => o.IsColor).All(o => o.BaseGame != 0 && o.BaseGame != o.Default), "every color has a base game value");
         Check(ToolbarSettings.Transparency(0x11302EFF) == 0 && ToolbarSettings.Transparency(0x11302E00) == 100, "transparency: alpha 255 is 0%, alpha 0 is 100%");
         Check(ToolbarSettings.WithTransparency(0x11302EFF, 30) == 0x11302EB2 && ToolbarSettings.Transparency(0x11302EB2) == 30, "30% keeps the color and sets alpha 178");
         Check(ToolbarSettings.WithTransparency(0x11302EFF, 0) == 0x11302EFF && ToolbarSettings.WithTransparency(0x11302EFF, 100) == 0x11302E00, "0% and 100% are the ends");

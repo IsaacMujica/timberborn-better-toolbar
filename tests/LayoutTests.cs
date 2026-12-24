@@ -262,6 +262,13 @@ internal static class LayoutTests
         var c = new[] { "mod:Dam", "liquids" };
         var all = new List<IReadOnlyCollection<string>> { a, b, c };
         var liquidsOnly = new List<IReadOnlyCollection<string>> { a, c };
+        var designs = new[] { SearchMatch.Words("Beams"), "Diamond Beam", "Cross Beam" };
+        Check(SearchMatch.Rank("beam", "Arch Brace", designs) == 2, "search finds a design group by its other designs");
+        Check(SearchMatch.Rank("arch", "Arch Brace", designs) == 0 && SearchMatch.Rank("BRACE", "Arch Brace", designs) == 1,
+            "search puts a button's own name before its group");
+        Check(SearchMatch.Rank("lamp", "Arch Brace", designs) == SearchMatch.None, "search leaves out other buttons");
+        Check(SearchMatch.Words("FlowerBoxes") == "Flower Boxes", "a design group id is searched as words");
+
         var filter = new GroupFilter();
         Check(!filter.Active && filter.Shows(a) && filter.State("liquids") == FilterState.Shown, "a new group filter shows everything");
         filter.Click("liquids");

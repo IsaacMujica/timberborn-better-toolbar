@@ -206,7 +206,14 @@ namespace TimberbornBetterToolbar
             foreach (var item in _items.ToList())
             {
                 var parent = item.Root?.parent;
-                if (parent == null) { Forget(item); continue; }
+                if (parent == null)
+                {
+                    // Another mod can keep one button per design group and take the others off the bar until one
+                    // is picked. They stay known, so the button that comes back has its source and types.
+                    if (item.Tool?.Tool is BlockObjectTool && OwnerGroup(item.Tool) is Item home) item.Container = "in:" + home.Key;
+                    else Forget(item);
+                    continue;
+                }
                 if (sections.TryGetValue(parent, out var section)) item.Container = section;
                 else if (groupRows.TryGetValue(parent, out var owner)) item.Container = "in:" + owner.Key;
                 else if (item.Tool != null && OwnerGroup(item.Tool) is Item group) item.Container = "in:" + group.Key;
@@ -982,16 +989,26 @@ namespace TimberbornBetterToolbar
         private IEnumerable<Item> SearchResults()
         {
             if (_query.Length == 0) return Enumerable.Empty<Item>();
-            return _items.Where(i => i.Tool != null && ToolEnabled(i.Tool)
-                                     && NameOf(i).IndexOf(_query, StringComparison.CurrentCultureIgnoreCase) >= 0)
-                .OrderBy(i => NameOf(i).StartsWith(_query, StringComparison.CurrentCultureIgnoreCase) ? 0 : 1)
-                .Take(14);
+            return _items.Where(i => i.Tool != null && OnBar(i) && ToolEnabled(i.Tool))
+                .Select(i => (Item: i, Rank: SearchMatch.Rank(_query, NameOf(i), DesignNames(i))))
+                .Where(m => m.Rank != SearchMatch.None).OrderBy(m => m.Rank).Select(m => m.Item).Take(14);
+        }
+
+        // Other names a button is found by: its design group and the group's designs that are off the bar.
+        private IEnumerable<string> DesignNames(Item item)
+        {
+            if (!_designGroupOf.TryGetValue(item, out var group)) return Enumerable.Empty<string>();
+            return _designGroupOf.Where(d => d.Value == group && !OnBar(d.Key) && ToolEnabled(d.Key.Tool))
+                .Select(d => NameOf(d.Key)).Prepend(SearchMatch.Words(group));
         }
 
         // A managed element that is drawn: a group button only when the game shows it (its inner wrapper is hidden otherwise).
         private bool Shown(VisualElement element) =>
             _byRoot.TryGetValue(element, out var item) && element.resolvedStyle.display != DisplayStyle.None
             && (item.Group == null || item.Group.IsVisible);
+
+        // Another mod can take a button off the bar and put it back later (see Setup).
+        private static bool OnBar(Item item) => item.Root.parent != null;
 
         private static bool ToolEnabled(ToolButton button)
         {
@@ -1223,6 +1240,9 @@ namespace TimberbornBetterToolbar
             foreach (var (clone, tool) in _clones)
                 if (tool.Tool == toolEnteredEvent.Tool) Inner(clone).AddToClassList(ActiveClass);
             var item = _items.FirstOrDefault(i => i.Tool != null && i.Tool.Tool == toolEnteredEvent.Tool);
+            // Another mod may just have put this button in the place of another one: rows and filters count again.
+            if (item?.Tags != null && item.Container == _openContainer && !_dragging
+                && _items.Any(i => i.Container == item.Container && !OnBar(i))) ApplyFilter();
             // Escape and right-click return to the cursor tool; it is not a building pick, so keep it out of Recent.
             if (item == null || ToolbarSettings.RecentCount == 0 || IsCursorTool(toolEnteredEvent.Tool)) return;
             var before = _layout.Recent.Count > 0 ? _layout.Recent[0] : null;

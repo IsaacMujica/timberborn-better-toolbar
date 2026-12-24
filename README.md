@@ -50,7 +50,9 @@ A group wider than the toolbar opens as a left-aligned grid with even rows. Base
 
 ### Quick bar
 
-It holds the favorites and a six-dot grip. Point at the grip to open the pencil, the gear, the search box and the recent tools. In the search box, Enter picks the first match and Escape clears it. Drag the grip to move the bar anywhere, or drop it within 40 pixels of the toolbar to dock it.
+It holds the favorites and a six-dot grip. Point at the grip to open the pencil, the gear, the search box and the recent tools. In the search box, Enter picks the first match and Escape clears it. Buttons whose own name matches come first. Drag the grip to move the bar anywhere, or drop it within 40 pixels of the toolbar to dock it.
+
+With mods that group their designs under one button, the design you pick follows the filters above the group. The search can also find such a group by its name or by any of its designs, if Better Toolbar supports that mod. Groups that only hold tools don't show a building count.
 
 ### Filters in an open group
 
@@ -158,6 +160,7 @@ the same id as a blueprint section replaces it. All calls on the main thread.
 
 - "Reset" restores hidden buttons, favorites and recent tools at once. The base game button order comes back the next time a save is loaded.
 - Without Moddable Tool Groups, non-building tools from other mods are remembered by type and position. If another mod adds more tools of the same type, their saved order or hiding can shift.
+- For supported mods that group their designs, the search knows the group names in English only. Design names are searched in your game's language.
 
 ## Build it yourself
 
@@ -185,7 +188,7 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.6.6. The version history is in the Workshop page's Change Notes.
+- Version described: 0.6.8. The version history is in the Workshop page's Change Notes.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.

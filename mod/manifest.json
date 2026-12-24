@@ -1,6 +1,6 @@
 {
   "Name": "Better Toolbar",
-  "Version": "0.6.6.0",
+  "Version": "0.6.8.0",
   "Id": "LocalAI.TimberbornBetterToolbar",
   "MinimumGameVersion": "1.1.2.9",
   "Description": "An editable bottom toolbar. Edit mode: hide or show any building or group, drag buttons to reorder them, pin tools to a favorites bar. Long groups wrap into 2 rows (or 1-4, with Mod Settings). A quick bar above the toolbar has favorites, recently used tools and a search box (Enter picks the first match). The layout is saved for all saves.",

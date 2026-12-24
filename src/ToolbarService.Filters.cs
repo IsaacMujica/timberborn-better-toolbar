@@ -37,6 +37,8 @@ namespace TimberbornBetterToolbar
         private readonly List<(string Id, string Title)> _subgroups = new List<(string Id, string Title)>();
         // Building to the id of the ToolbarSubgroupSpec that names it.
         private readonly Dictionary<Item, string> _subgroupOf = new Dictionary<Item, string>();
+        // Design group of a building whose mod keeps one button for several designs.
+        private readonly Dictionary<Item, string> _designGroupOf = new Dictionary<Item, string>();
         private Dictionary<string, string> _needGroupOf;
 
         private VisualElement _groupPanel;      // takes the place of SubSection in the bar root
@@ -76,6 +78,28 @@ namespace TimberbornBetterToolbar
             catch (Exception e) { Log.Warning("Toolbar subgroups not read: " + e.Message); }
             foreach (var item in _items)
                 item.Tags = item.Tool?.Tool is BlockObjectTool ? ItemTags(item) : null;
+            FindDesignGroups();
+        }
+
+        // Read by type name: Better Toolbar has no reference to the mod.
+        private void FindDesignGroups()
+        {
+            _designGroupOf.Clear();
+            try
+            {
+                foreach (var item in _items)
+                {
+                    var spec = (item.Tool?.Tool as BlockObjectTool)?.Template?.Blueprint?.Specs
+                        .FirstOrDefault(s => s.GetType().FullName == "HousesAndDecorations.DesignSpec");
+                    if (spec == null) continue;
+                    var group = Reflect.Get<string>(spec, "Group");
+                    if (!string.IsNullOrEmpty(group)) _designGroupOf[item] = group;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warning("Design groups not read: " + e.Message);
+            }
         }
 
         private void ReadSubgroups()
@@ -200,9 +224,9 @@ namespace TimberbornBetterToolbar
 
         // ---- Filters of a group (B2) ----
 
-        // Buildings of a group the player can see: enabled, tagged, and not hidden in the bar.
+        // Buildings of a group the player can see: on the bar, enabled, tagged, and not hidden in the bar.
         private List<Item> BuildingsOf(string container) =>
-            _items.Where(i => i.Container == container && i.Tags != null && i.Tool != null && ToolEnabled(i.Tool) && !_layout.IsHidden(i.Key)).ToList();
+            _items.Where(i => i.Container == container && i.Tags != null && i.Tool != null && OnBar(i) && ToolEnabled(i.Tool) && !_layout.IsHidden(i.Key)).ToList();
 
         // The strip's filters of the open group, in order: sources (base game first, then mods by first appearance),
         // then types. Empty when the strip does not show: too few buildings, a setting off, or fewer than two filters.
@@ -529,7 +553,8 @@ namespace TimberbornBetterToolbar
                 int shown = filtered ? buildings.Count(b => _filter.Shows(b.Tags)) : buildings.Count;
                 _groupHeader.style.display = DisplayStyle.Flex;
                 _groupHeader.Add(Caption(NameOf(owner), Gold, 14));
-                _groupHeader.Add(Caption(filtered
+                // A group of tools only (another mod's brushes, for example) has nothing to count.
+                if (buildings.Count > 0) _groupHeader.Add(Caption(filtered
                     ? string.Format(T("BetterToolbar.CountOf"), shown, buildings.Count)
                     : string.Format(T("BetterToolbar.Count"), buildings.Count), Muted, 12));
 

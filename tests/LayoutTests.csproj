@@ -7,6 +7,6 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="LayoutTests.cs;../src/ToolbarLayout.cs;../src/ToolbarSettings.cs;../src/GroupFilter.cs;../src/BuildingTypes.cs;../src/DropGeometry.cs" />
+    <Compile Include="LayoutTests.cs;../src/ToolbarLayout.cs;../src/ToolbarSettings.cs;../src/GroupFilter.cs;../src/SearchMatch.cs;../src/BuildingTypes.cs;../src/DropGeometry.cs" />
   </ItemGroup>
 </Project>

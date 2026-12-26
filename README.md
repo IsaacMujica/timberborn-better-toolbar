@@ -108,6 +108,17 @@ The gear button next to the pencil opens them in the game. Changes are saved at 
 
 ## For mod authors
 
+### Toolbar kit: groups and filters in a few lines
+
+[`toolbar-kit/`](toolbar-kit) has one file that you copy into your mod. It gives your buildings a toolbar group of their own, and with Better Toolbar a filter or a quick bar row. Your mod doesn't need Better Toolbar for it.
+
+```csharp
+AddGroup("MyMod", "MyMod.Toolbar", "Sprites/MyMod/Toolbar", After("Water"), "MyPump", "MyTank");
+AddSubgroup("MyMod.Pumps", "MyMod.PumpsFilter", "Water", 100, "MyPump");
+```
+
+The guide is in [toolbar-kit/README.md](toolbar-kit/README.md). The sections below are for Better Toolbar only.
+
 ### Building filters
 
 A `ToolbarSubgroupSpec` gives the buildings it names their own filter in the strip above the group, in place of the

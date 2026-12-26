@@ -1,0 +1,11 @@
+{
+  "Name": "Toolbar Kit Example",
+  "Version": "0.1.0.0",
+  "Id": "LocalAI.ToolbarKitExample",
+  "MinimumGameVersion": "1.1.2.9",
+  "Description": "Sample for modders: moves the game's pumps to a toolbar group of their own, or to a filter with Better Toolbar. Not for playing.",
+  "RequiredMods": [],
+  "OptionalMods": [
+    { "Id": "LocalAI.TimberbornBetterToolbar", "MinimumVersion": "0.6.8.0" }
+  ]
+}

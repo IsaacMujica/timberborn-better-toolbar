@@ -60,6 +60,7 @@ namespace TimberbornBetterToolbar
             new ToolbarOption("ShowSearch", true, 0, 1, 1),
             new ToolbarOption("QuickBarAlwaysOpen", true, 0, 1, 0),
             new ToolbarOption("RecentCount", false, 0, 12, 6),
+            new ToolbarOption("MoveOnlyInEdit", true, 0, 1, 0),
         };
 
         public static IReadOnlyList<ToolbarOption> Options => _options;
@@ -80,6 +81,8 @@ namespace TimberbornBetterToolbar
         // On: edit, search and recent tools always show; off: only while the quick bar's grip is hovered or in use.
         public static bool QuickBarAlwaysOpen => Get("QuickBarAlwaysOpen") != 0;
         public static int RecentCount => Get("RecentCount");
+        // On: buttons are dragged in edit mode only.
+        public static bool MoveOnlyInEdit => Get("MoveOnlyInEdit") != 0;
         // Filter strip above an open group: one filter per source (base game or mod), and one per building type.
         public static bool FilterBySource => Get("FilterBySource") != 0;
         public static bool FilterByType => Get("FilterByType") != 0;
@@ -280,6 +283,13 @@ namespace TimberbornBetterToolbar
             int alpha = (int)Math.Round(255 * (100 - clamped) / 100.0);
             return unchecked((int)((uint)color & 0xFFFFFF00u)) | alpha;
         }
+
+        // A measured button width that does not follow pixel rounding. The game snaps every edge to whole screen pixels, so
+        // at most UI scales the same button measures up to a pixel more or less depending on where it stands. The bar is
+        // centred: a width that follows the rounding moves the bar, which changes the rounding again, and it shakes.
+        // Growth is taken at once; a drop only when it is more than rounding.
+        public static float SteadyWidth(float held, float measured) =>
+            held > 0 && measured <= held && held - measured < 2.5f ? held : measured;
 
         // Buttons per row so n buttons fill `rows` rows evenly; 0 = do not wrap.
         public static int PerRow(int visible, int rows)

@@ -99,16 +99,16 @@ namespace TimberbornBetterToolbar
             ["Wellbeing"] = new[]
             {
                 T("social", @"Campfire|RooftopTerrace|ContemplationSpot|Agora|DancePit|DanceHall|DomedGarden|StoryCircle|BonfireHall|BerryStall|RooftopGarden|Lookout|AromaLounge\.Folktails|TonicBar\.Folktails|MusicPavilion|HH_.*"),
-                T("fun", @"Scratcher|Massager|Lido|SwimmingPool|Sauna|ExercisePlaza|Carousel|WindTunnel|Detailer|Motivatorium|MudPit|MudBath|SwingSet|ScratchingPost|SaunaCabin|Bathhouse|HotSpring|FerrisWheel|Gym|MudSpa|MudRing|AromaLounge\.IronTeeth|TonicBar\.IronTeeth"),
+                T("fun", @"Scratcher|Massager|Lido|SwimmingPool|Sauna|ExercisePlaza|Carousel|WindTunnel|Detailer|Motivatorium|MudPit|MudBath|SwingSet|ScratchingPost|SaunaCabin|Bathhouse|HotSpring|(DL)?FerrisWheel|Gym|MudSpa|MudRing|AromaLounge\.IronTeeth|TonicBar\.IronTeeth"),
                 T("care", @"TeethGrindstone|.*Shower|MedicalBed|Herbalist|DecontaminationPod|Hospital|OpenWard"),
             },
             ["Decoration"] = new[]
             {
-                T("plants", @"Shrub.*|PlanterBox|Topiary|FlowerArch|ClimbingVine|MushroomRing|WindowPlanter|CloudPine|HedgeRow|BoxwoodBalls|SpiralTopiary|FlowerShrub|AncientOak|Baobab|Great.*|WeepingWillow|GiantRedwood"),
+                T("plants", @"Shrub.*|PlanterBox|Topiary|(DL)?FlowerArch|ClimbingVine|MushroomRing|WindowPlanter|CloudPine|HedgeRow|BoxwoodBalls|SpiralTopiary|FlowerShrub|AncientOak|Baobab|Great.*|WeepingWillow|GiantRedwood"),
                 T("lights", @".*Lantern.*|Brazier|.*Lamp|StringLights"),
-                T("roofs", @"Roof.*|Pergola|Chimney"),
-                T("walls", @"Wall.*|.*Fence|Hedge"),
-                T("seats", @".*Bench.*|Hammock|PicnicTable|PorchSwing"),
+                T("roofs", @"Roof.*|Pergola|(DL)?Chimney"),
+                T("walls", @"(DL)?Wall.*|.*Fence|Hedge"),
+                T("seats", @".*Bench.*|Hammock|(DL)?PicnicTable|PorchSwing"),
                 T("signs", @"Scarecrow|Weathervane|Beaver.*|Bell|BulletinPole|DecorativeClock|StreamGauge|.*Banner|BannerPole|WindChime|CarvedTotem|StreetPillar"),
             },
         };

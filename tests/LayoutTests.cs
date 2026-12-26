@@ -48,6 +48,43 @@ internal static class LayoutTests
         return (Math.Max(r, Math.Max(g, b)) + Math.Min(r, Math.Min(g, b))) / 510f;
     }
 
+    // The bar in numbers: centred on the screen, every edge snapped to whole pixels, its width made from the measured
+    // button widths. Without SteadyWidth the bar keeps moving at some UI scales; with it, it must settle at every one.
+    private static void CheckBarSettles()
+    {
+        int shaking = 0, before = 0;
+        foreach (var (left, middle, screen) in new[] { (3, 16, 1920f), (3, 8, 3440f), (6, 13, 1920f), (2, 10, 3440f) })
+            for (int percent = 50; percent <= 200; percent++)
+            {
+                if (Moves(left, middle, screen, percent / 100f, true)) shaking++;
+                if (Moves(left, middle, screen, percent / 100f, false)) before++;
+            }
+        Check(before > 0, "the old rule shakes at some UI scales: " + before);
+        Check(shaking == 0, "the bar settles at every UI scale: " + shaking);
+    }
+
+    private static bool Moves(int left, int middle, float pixels, float scale, bool steady)
+    {
+        double Snap(double v) => Math.Floor(v * scale + 0.5) / scale;
+        double Widest(double x, int count, bool first) =>
+            Enumerable.Range(0, first ? 1 : count).Max(i => Snap(x + 54 * (i + 1)) - Snap(x + 54 * i));
+        float heldLeft = 0, heldMiddle = 0, heldFirst = 0;
+        float Use(ref float held, double now) => held = steady ? ToolbarSettings.SteadyWidth(held, (float)now) : (float)now;
+        double screen = pixels / scale, buttonLeft = 54, buttonMiddle = 54, least = 0;
+        var places = new List<double>();
+        for (int pass = 0; pass < 60; pass++)
+        {
+            double leftWidth = (left + 0.5) * Use(ref heldLeft, buttonLeft), middleWidth = (middle + 0.5) * Use(ref heldMiddle, buttonMiddle);
+            double content = 38 + leftWidth + middleWidth, width = Math.Max(content, least), x = Snap((screen - width) / 2);
+            double middleX = x + 24 + leftWidth + (middleWidth + width - content - middle * 54) / 2;
+            buttonLeft = Widest(x + 14, left, false);
+            buttonMiddle = Widest(middleX, middle, false);
+            least = Math.Min(18 * Use(ref heldFirst, Widest(middleX, middle, true)), 0.9 * screen);
+            places.Add(Math.Round(x, 3));
+        }
+        return places.Skip(40).Distinct().Count() > 1;
+    }
+
     private static int Main()
     {
         ToolbarSettings.Changed += CountChange;
@@ -64,6 +101,41 @@ internal static class LayoutTests
         Check(string.Join("", layout.Arrange("r", withNew)) == "cabx", "new key follows its stock neighbour: " + string.Join("", layout.Arrange("r", withNew)));
         var newFirst = new List<string> { "y", "a", "b", "c", "d" };
         Check(layout.Arrange("r", newFirst)[0] == "y", "new key before every saved key stays first");
+
+        // Buttons that are not on the bar now (other faction, mod off) keep their saved place when the rest is reordered.
+        var places = new ToolbarLayout();
+        places.SetOrder("r", new[] { "m", "a", "x", "y", "b", "c" });
+        places.SetOrder("r", new[] { "c", "a", "b" });
+        Check(string.Join("", places.Arrange("r", new List<string> { "a", "b", "c", "m", "x", "y" })) == "mcaxyb", "absent buttons keep their place: " + string.Join("", places.Arrange("r", new List<string> { "a", "b", "c", "m", "x", "y" })));
+
+        // A button moved to another section is saved there only.
+        places.SetOrder("left", new[] { "l", "a" });
+        Check(places.SavedContainer("a", "r", new[] { "left", "r" }) == "r", "a button saved where it stands stays there");
+        places.RemoveFromOrder("r", "a");
+        Check(places.SavedContainer("a", "r", new[] { "left", "r" }) == "left" && places.SavedContainer("q", "r", new[] { "left", "r" }) == null, "a moved button goes to its saved section");
+
+        places.SetMixed("in:g:Storage");
+        Check(ToolbarLayout.Parse(places.Serialize()).IsMixed("in:g:Storage"), "a group in the player's own order survives save/load");
+        places.ClearMixed();
+        Check(!ToolbarLayout.Parse(places.Serialize()).IsMixed("in:g:Storage"), "groups sorted by mod again");
+
+        // Buildings renamed by Decor and Leisure 0.31.1 keep what the player saved, unless the old name is another mod's.
+        var decor = ToolbarLayout.Parse("hidden\tbo:FlowerArch.Folktails\norder\tr\tbo:PicnicTable.Folktails|bo:Farm\nfavorite\tbo:PicnicTable.Folktails\ntype\tbo:PicnicTable.Folktails\ttype:custom1\n");
+        decor.Rename(ToolbarLayout.BuildingRenames(new List<string> { "bo:Farm", "bo:DLPicnicTable.Folktails", "bo:DLFlowerArch.Folktails" }));
+        Check(decor.IsHidden("bo:DLFlowerArch.Folktails") && decor.IsFavorite("bo:DLPicnicTable.Folktails") && decor.TypeOf("bo:DLPicnicTable.Folktails") == "type:custom1"
+              && string.Join(",", decor.Arrange("r", new List<string> { "bo:Farm", "bo:DLPicnicTable.Folktails" })) == "bo:DLPicnicTable.Folktails,bo:Farm", "renamed buildings keep place, hiding, favorite and type");
+        Check(ToolbarLayout.BuildingRenames(new List<string> { "bo:PicnicTable.Folktails", "bo:DLPicnicTable.Folktails" }).Count == 0
+              && ToolbarLayout.BuildingRenames(new List<string> { "bo:DLOther.Folktails" }).Count == 0, "both names in the game: nothing moves");
+
+        // Crops saved by number (0.6.8 and older) are found again by name.
+        var crops = ToolbarLayout.Parse("hidden\tt:P#1\norder\tr\tt:P#1|t:P#0|t:P#2\nfavorite\tt:P#0\n");
+        crops.Rename(new Dictionary<string, string> { ["t:P#0"] = "plant:Carrot", ["t:P#1"] = "plant:Oak", ["t:P#2"] = "plant:Pine" });
+        Check(crops.IsHidden("plant:Oak") && !crops.IsHidden("t:P#1") && crops.IsFavorite("plant:Carrot") && crops.Changed
+              && string.Join(",", crops.Arrange("r", new List<string> { "plant:Carrot", "plant:Oak", "plant:Pine" })) == "plant:Oak,plant:Carrot,plant:Pine", "old crop keys become names");
+
+        Check(ToolbarSettings.SteadyWidth(0, 54) == 54 && ToolbarSettings.SteadyWidth(54.3f, 53.6f) == 54.3f
+              && ToolbarSettings.SteadyWidth(54, 54.3f) == 54.3f && ToolbarSettings.SteadyWidth(54, 40) == 40, "button width ignores pixel rounding, follows real changes");
+        CheckBarSettles();
 
         layout.SetHidden("bo:Path", true);
         layout.SetFavorite("bo:Farm", true);
@@ -291,6 +363,11 @@ internal static class LayoutTests
         Check(Types("Storage", "RoofCrate.IronTeeth", null, null, null) == "ingredients,aboveground", "RoofCrate: ingredients, then aboveground");
         Check(Types("Decoration", "RoofLantern", null, null, null) == "lights", "RoofLantern is a light (first match wins)");
         Check(Types("Decoration", "WallBanner", null, null, null) == "walls", "WallBanner is a wall");
+        foreach (var (group, name) in new[] { ("Decoration", "PicnicTable"), ("Decoration", "FlowerArch"), ("Decoration", "LogBench"), ("Decoration", "StoneLantern"),
+                     ("Decoration", "Chimney"), ("Decoration", "WallBanner"), ("Wellbeing", "FerrisWheel"), ("Landscaping", "StoneDam") })
+            foreach (var faction in new[] { ".Folktails", ".IronTeeth" })
+                Check(Types(group, "DL" + name + faction, null, null, null) == Types(group, name + faction, null, null, null)
+                      && ToolbarLayout.BuildingRenames(new List<string> { "bo:DL" + name + faction }).ContainsKey("bo:" + name + faction), "renamed " + name + faction + ": same type, saved data moves");
         Check(Types("Decoration", "Roof2x3", null, null, null) == "roofs", "Roof2x3 is a roof");
         Check(Types("Wellbeing", "AromaLounge.Folktails", null, null, null) == "social", "AromaLounge in Folktails is social");
         Check(Types("Wellbeing", "AromaLounge.IronTeeth", null, null, null) == "fun", "AromaLounge in IronTeeth is fun");
@@ -329,6 +406,45 @@ internal static class LayoutTests
 
         var oldFile = ToolbarLayout.Parse("# Better Toolbar layout v1\nhidden\tbo:Path\nfavorite\tbo:Farm\nrecent\tt1\npanel\tdocked\t8\t0\norder\tr\tc|a|b|d\n");
         Check(oldFile.IsHidden("bo:Path") && oldFile.IsFavorite("bo:Farm") && oldFile.TypeOf("bo:Path") == null && string.Join("", oldFile.Arrange("r", stock)) == "cabd", "a 0.4.7 layout file still loads");
+
+        // Update from 0.6.8: every kind of line it wrote is kept, also after the crops get their names and the file is saved again.
+        var from068 = ToolbarLayout.Parse("# Better Toolbar layout v1\nhidden\tg:TreeCutting\nhidden\tf:Storage:base\n"
+            + "order\tleft\tt:Cursor#0|g:Fields|g:Forestry\norder\tgroups\tg:Storage|g:Paths|g:Water\norder\tin:g:Fields\tt:P#1|t:P#0\n"
+            + "order\tin:g:Storage\tbo:Tank.Folktails|bo:Pile.Folktails\nfavorite\tbo:Farm\nfavorite\tt:P#0\nrecent\tt:P#1\n"
+            + "type\tbo:Pile.Folktails\ttype:custom1\nfiltername\tStorage\ttype:custom1\tMine\npanel\tfree\t-831.3\t255\n");
+        from068.Rename(new Dictionary<string, string> { ["t:P#0"] = "plant:Carrot", ["t:P#1"] = "plant:Oak" });
+        var updated = ToolbarLayout.Parse(from068.Serialize());
+        string Order(string row, params string[] stockOrder) => string.Join(",", updated.Arrange(row, stockOrder));
+        Check(updated.IsHidden("g:TreeCutting") && updated.IsHidden("f:Storage:base"), "0.6.8 update: hidden buttons");
+        Check(Order("left", "g:Fields", "g:Forestry", "t:Cursor#0") == "t:Cursor#0,g:Fields,g:Forestry"
+              && Order("groups", "g:Paths", "g:Water", "g:Storage") == "g:Storage,g:Paths,g:Water"
+              && Order("in:g:Storage", "bo:Pile.Folktails", "bo:Tank.Folktails") == "bo:Tank.Folktails,bo:Pile.Folktails"
+              && Order("in:g:Fields", "plant:Carrot", "plant:Oak") == "plant:Oak,plant:Carrot", "0.6.8 update: order of every row, crops included");
+        Check(updated.Favorites.SequenceEqual(new[] { "bo:Farm", "plant:Carrot" }) && updated.Recent.SequenceEqual(new[] { "plant:Oak" }), "0.6.8 update: favorites and recent");
+        Check(updated.TypeOf("bo:Pile.Folktails") == "type:custom1" && updated.FilterName("Storage", "type:custom1") == "Mine", "0.6.8 update: types and filter names");
+        Check(!updated.PanelDocked && Math.Abs(updated.PanelX + 831.3f) < 0.01f && updated.PanelY == 255, "0.6.8 update: quick bar place");
+        Check(!updated.IsMixed("in:g:Storage") && !ToolbarSettings.MoveOnlyInEdit, "0.6.8 update: nothing new is switched on");
+
+        // A damaged layout file: the copy of the save before it is used, and saving again does not lose that copy.
+        var folder = Path.Combine(Path.GetTempPath(), "BetterToolbarTests-" + Guid.NewGuid().ToString("N"));
+        var file = Path.Combine(folder, "layout.txt");
+        try
+        {
+            Check(ToolbarLayout.Load(file).Favorites.Count == 0, "no layout file: stock layout");
+            var kept = new ToolbarLayout();
+            kept.SetFavorite("bo:Farm", true);
+            kept.SaveIfChanged(file);
+            kept.SetFavorite("bo:Lodge", true);
+            kept.SaveIfChanged(file);
+            Check(ToolbarLayout.Load(file).Favorites.Count == 2, "layout file loads");
+            File.WriteAllText(file, "\0\0\0\0");
+            var rescued = ToolbarLayout.Load(file);
+            Check(rescued.IsFavorite("bo:Farm"), "damaged layout file: the copy is used");
+            rescued.SetFavorite("bo:Path", true);
+            rescued.SaveIfChanged(file);
+            Check(ToolbarLayout.Load(file).IsFavorite("bo:Path") && File.ReadAllText(file + ".bak").Contains("bo:Farm"), "saving over a damaged file keeps the good copy");
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
 
         // Every enUS key exists in esES, and the reverse.
         var localizations = FindLocalizations();

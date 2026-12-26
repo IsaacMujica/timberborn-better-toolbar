@@ -40,6 +40,7 @@ namespace TimberbornBetterToolbar.ModSettingsIntegration
         public ModSetting<bool> ShowSearch { get; } = new ModSetting<bool>(true, Describe("ShowSearch"));
         public ModSetting<bool> QuickBarAlwaysOpen { get; } = new ModSetting<bool>(false, Describe("QuickBarAlwaysOpen"));
         public RangeIntModSetting RecentCount { get; } = new RangeIntModSetting(6, 0, 12, Describe("RecentCount"));
+        public ModSetting<bool> MoveOnlyInEdit { get; } = new ModSetting<bool>(false, Describe("MoveOnlyInEdit"));
 
         private static ModSettingDescriptor Describe(string name) =>
             ModSettingDescriptor.CreateLocalized("BetterToolbar.Setting" + name).SetLocalizedTooltip("BetterToolbar.Setting" + name + "Tooltip");
@@ -64,6 +65,7 @@ namespace TimberbornBetterToolbar.ModSettingsIntegration
             ShowSearch.ValueChanged += (_, _) => ToolbarSettings.Apply(nameof(ShowSearch), Num(ShowSearch.Value));
             QuickBarAlwaysOpen.ValueChanged += (_, _) => ToolbarSettings.Apply(nameof(QuickBarAlwaysOpen), Num(QuickBarAlwaysOpen.Value));
             RecentCount.ValueChanged += (_, _) => ToolbarSettings.Apply(nameof(RecentCount), RecentCount.Value);
+            MoveOnlyInEdit.ValueChanged += (_, _) => ToolbarSettings.Apply(nameof(MoveOnlyInEdit), Num(MoveOnlyInEdit.Value));
         }
 
         private IEnumerable<KeyValuePair<string, int>> CurrentValues() => new[]
@@ -83,6 +85,7 @@ namespace TimberbornBetterToolbar.ModSettingsIntegration
             Pair(nameof(ShowSearch), Num(ShowSearch.Value)),
             Pair(nameof(QuickBarAlwaysOpen), Num(QuickBarAlwaysOpen.Value)),
             Pair(nameof(RecentCount), RecentCount.Value),
+            Pair(nameof(MoveOnlyInEdit), Num(MoveOnlyInEdit.Value)),
         };
 
         private void SetFromPanel(string key, int value)
@@ -104,6 +107,7 @@ namespace TimberbornBetterToolbar.ModSettingsIntegration
                 case nameof(ShowSearch): ShowSearch.SetValue(value != 0); break;
                 case nameof(QuickBarAlwaysOpen): QuickBarAlwaysOpen.SetValue(value != 0); break;
                 case nameof(RecentCount): RecentCount.SetValue(value); break;
+                case nameof(MoveOnlyInEdit): MoveOnlyInEdit.SetValue(value != 0); break;
             }
         }
 

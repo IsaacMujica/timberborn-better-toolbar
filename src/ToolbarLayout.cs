@@ -9,7 +9,7 @@ namespace TimberbornBetterToolbar
 {
     // The player's toolbar layout: hidden buttons, button order per row, favorites and recent tools.
     // Plain C# (no Unity) so it can be tested outside the game. Keys: "g:<tool group id>" for group
-    // buttons, "bo:<blueprint name>" for buildings, "t:<tool type>#<n>" for other tools.
+    // buttons, "bo:<blueprint name>" for buildings, "plant:<name>" for crops and trees, "t:<tool type>#<n>" for other tools.
     // Saved as tab-separated lines; unknown lines are ignored, so older or newer files still load.
     public sealed class ToolbarLayout
     {
@@ -20,6 +20,7 @@ namespace TimberbornBetterToolbar
 
         private readonly HashSet<string> _hidden = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<string>> _order = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        private readonly HashSet<string> _mixed = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<string> _favorites = new List<string>();
         private readonly List<string> _recent = new List<string>();
         // Building key to the player's own type tag, and "group<TAB>tag" to the player's filter name.
@@ -90,10 +91,93 @@ namespace TimberbornBetterToolbar
             Changed = true;
         }
 
+        // Saved keys that are not on the bar now (the other faction's buildings, a mod that is off or being updated)
+        // keep their place behind the key they followed.
         public void SetOrder(string container, IEnumerable<string> keys)
         {
-            _order[container] = new List<string>(keys);
+            var order = new List<string>(keys);
+            if (_order.TryGetValue(container, out var saved))
+            {
+                var present = new HashSet<string>(order, StringComparer.Ordinal);
+                for (int i = 0; i < saved.Count; i++)
+                    if (present.Add(saved[i])) order.Insert(i == 0 ? 0 : order.IndexOf(saved[i - 1]) + 1, saved[i]);
+            }
+            _order[container] = order;
             Changed = true;
+        }
+
+        // The button moved to another section: its old place must not call it back.
+        public void RemoveFromOrder(string container, string key)
+        {
+            if (_order.TryGetValue(container, out var saved) && saved.Remove(key)) Changed = true;
+        }
+
+        // The container whose saved order holds the key: the current one when it does, else another of these, else null.
+        public string SavedContainer(string key, string current, IEnumerable<string> containers) =>
+            containers.OrderBy(c => c == current ? 0 : 1).FirstOrDefault(c => _order.TryGetValue(c, out var saved) && saved.Contains(key));
+
+        // Rows where the player put buildings of different mods side by side: they are not sorted by mod any more.
+        public bool IsMixed(string container) => _mixed.Contains(container);
+
+        public void SetMixed(string container)
+        {
+            if (_mixed.Add(container)) Changed = true;
+        }
+
+        public void ClearMixed()
+        {
+            if (_mixed.Count == 0) return;
+            _mixed.Clear();
+            Changed = true;
+        }
+
+        // Decor and Leisure 0.31.1 renamed these buildings (another mod uses the same names).
+        private static readonly string[] RenamedBuildings = { "PicnicTable", "FlowerArch", "LogBench", "StoneDam", "StoneLantern", "FerrisWheel", "Chimney", "WallBanner" };
+
+        // Old key and new key of each renamed building in the game. When the old name is in the game too, it is the
+        // other mod's building, and what the player saved stays with it.
+        public static Dictionary<string, string> BuildingRenames(ICollection<string> keys)
+        {
+            var renames = new Dictionary<string, string>();
+            foreach (var key in keys)
+                foreach (var name in RenamedBuildings)
+                    if (key.StartsWith("bo:DL" + name + ".", StringComparison.Ordinal))
+                    {
+                        var old = "bo:" + key.Substring("bo:DL".Length);
+                        if (!keys.Contains(old)) renames[old] = key;
+                    }
+            return renames;
+        }
+
+        // A button's older key becomes its new one everywhere. Call it once with every pair; one pair's new key must
+        // never be another pair's old key.
+        public void Rename(IReadOnlyDictionary<string, string> newKeys)
+        {
+            bool renamed = false;
+            void Apply(List<string> keys)
+            {
+                for (int i = keys.Count - 1; i >= 0; i--)
+                {
+                    if (!newKeys.TryGetValue(keys[i], out var key)) continue;
+                    if (keys.Contains(key)) keys.RemoveAt(i);
+                    else keys[i] = key;
+                    renamed = true;
+                }
+            }
+            foreach (var order in _order.Values) Apply(order);
+            Apply(_favorites);
+            Apply(_recent);
+            foreach (var pair in newKeys)
+            {
+                if (_hidden.Remove(pair.Key)) { _hidden.Add(pair.Value); renamed = true; }
+                if (_types.TryGetValue(pair.Key, out var type))
+                {
+                    _types.Remove(pair.Key);
+                    if (!_types.ContainsKey(pair.Value)) _types[pair.Value] = type;
+                    renamed = true;
+                }
+            }
+            if (renamed) Changed = true;
         }
 
         // The player's own type tag for a building (set by dropping it on a filter); null = the stock types.
@@ -159,6 +243,7 @@ namespace TimberbornBetterToolbar
         {
             _hidden.Clear();
             _order.Clear();
+            _mixed.Clear();
             _favorites.Clear();
             _recent.Clear();
             _types.Clear();
@@ -198,6 +283,7 @@ namespace TimberbornBetterToolbar
             var text = new StringBuilder("# Better Toolbar layout v1\n");
             foreach (var key in _hidden) text.Append("hidden\t").Append(key).Append('\n');
             foreach (var pair in _order) text.Append("order\t").Append(pair.Key).Append('\t').Append(string.Join("|", pair.Value)).Append('\n');
+            foreach (var key in _mixed) text.Append("mixed\t").Append(key).Append('\n');
             foreach (var key in _favorites) text.Append("favorite\t").Append(key).Append('\n');
             foreach (var key in _recent) text.Append("recent\t").Append(key).Append('\n');
             foreach (var pair in _types) text.Append("type\t").Append(pair.Key).Append('\t').Append(pair.Value).Append('\n');
@@ -218,6 +304,7 @@ namespace TimberbornBetterToolbar
                 switch (parts[0])
                 {
                     case "hidden": layout._hidden.Add(parts[1]); break;
+                    case "mixed": layout._mixed.Add(parts[1]); break;
                     case "favorite": if (!layout._favorites.Contains(parts[1])) layout._favorites.Add(parts[1]); break;
                     case "recent": if (!layout._recent.Contains(parts[1])) layout._recent.Add(parts[1]); break;
                     case "type": if (parts.Length >= 3 && parts[2].Length > 0) layout._types[parts[1]] = parts[2]; break;
@@ -246,7 +333,15 @@ namespace TimberbornBetterToolbar
         {
             try
             {
-                return File.Exists(path) ? Parse(File.ReadAllText(path)) : new ToolbarLayout();
+                if (ReadGood(path) is string text) return Parse(text);
+                bool lost = File.Exists(path) || File.Exists(path + ".bak");
+                if (ReadGood(path + ".bak") is string backup)
+                {
+                    Log.Warning("Layout file missing or damaged; using the copy of the save before it.");
+                    return Parse(backup);
+                }
+                if (lost) Log.Warning("Layout file damaged and no copy of it; using the stock layout.");
+                return new ToolbarLayout();
             }
             catch (Exception e)
             {
@@ -256,6 +351,15 @@ namespace TimberbornBetterToolbar
             }
         }
 
+        // The file's text when it is there and holds something; a write cut short leaves an empty file or zeros.
+        private static string ReadGood(string path)
+        {
+            if (!File.Exists(path)) return null;
+            var text = File.ReadAllText(path);
+            return text.Trim('\0', ' ', '\r', '\n').Length > 0 ? text : null;
+        }
+
+        // The file it replaces stays as .bak, unless it is damaged: then the older copy stays.
         public void SaveIfChanged(string path)
         {
             if (!Changed) return;
@@ -264,7 +368,7 @@ namespace TimberbornBetterToolbar
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 var temp = path + ".tmp";
                 File.WriteAllText(temp, Serialize());
-                if (File.Exists(path)) File.Replace(temp, path, null);
+                if (File.Exists(path)) File.Replace(temp, path, ReadGood(path) != null ? path + ".bak" : null);
                 else File.Move(temp, path);
                 Changed = false;
             }

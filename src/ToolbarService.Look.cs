@@ -225,7 +225,8 @@ namespace TimberbornBetterToolbar
             if (BarWidth > 0 && screen > 0) return Math.Min(BarWidth, ResizeMaxScreen * screen);
             var button = _middle?.Children().FirstOrDefault(c => _byRoot.ContainsKey(c));
             float width = button == null ? 0 : button.layout.width + button.resolvedStyle.marginLeft + button.resolvedStyle.marginRight;
-            if (width <= 1 || screen <= 0) return 0;
+            if (float.IsNaN(width) || width <= 1 || screen <= 0) return 0;
+            width = Steady(_main, width);
             return Math.Min(18 * width, 0.9f * screen);
         }
 
@@ -233,6 +234,7 @@ namespace TimberbornBetterToolbar
         // rows depend on the bar's width and wrap again. Both settle: the same width changes nothing.
         private void OnMainGeometry()
         {
+            LogShaking();
             if (ToolbarSettings.NewLook)
             {
                 SetMinWidth(_main, MainMinWidth());
@@ -243,12 +245,28 @@ namespace TimberbornBetterToolbar
             if (_openRow != null) WrapRow(_openRow);
         }
 
+        private float _shakeFrom;
+        private int _shakes;
+        private bool _shakeLogged;
+
+        // A bar that changes size 20 times in a second while nothing drags it is shaking: say so once, with the numbers.
+        private void LogShaking()
+        {
+            if (_shakeLogged || _resizing) return;
+            if (Time.unscaledTime - _shakeFrom > 1) { _shakeFrom = Time.unscaledTime; _shakes = 0; }
+            if (++_shakes < 20) return;
+            _shakeLogged = true;
+            Log.Warning($"The toolbar keeps changing size: main {_main.worldBound}, least width {_main.style.minWidth.value.value:0.##}, " +
+                        $"middle {_middle?.layout.width:0.##}, screen {ScreenWidth():0.##}, rows {BarRows}, width setting {BarWidth}.");
+        }
+
         // The group panel is as wide as the main section (updated on its geometry; only on a change over 0.5 px).
         private void SyncGroupWidth()
         {
             if (_groupPanel == null || _main == null || !ToolbarSettings.NewLook) return;
             float width = _main.layout.width;
             if (float.IsNaN(width) || Math.Abs(width - _groupWidth) <= 0.5f) return;
+            if (width < _groupWidth && _groupWidth - width < 1.5f) return; // pixel rounding, not a narrower bar
             _groupWidth = width;
             // Exactly the main section's width: a long row or strip cannot make the panel wider than the bar.
             _groupPanel.style.minWidth = width;

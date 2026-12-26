@@ -1,7 +1,7 @@
 ID,Text,Comment
 BetterToolbar.Edit,Edit toolbar,Tooltip of the pencil button (edit mode off)
 BetterToolbar.Done,Done editing,Tooltip of the pencil button (edit mode on)
-BetterToolbar.EditHint,"Edit mode: - hides a button, + shows it again, * pins a tool to favorites. Drag a button to move it within its row, or onto the favorites bar to pin it. Hidden buttons stay faded until you press Done.",Edit mode help line
+BetterToolbar.EditHint,"Edit mode: - hides a button, + shows it again, * pins a tool to favorites. Drag a button to move it along its row or to another part of the toolbar, or onto the favorites bar to pin it. Hidden buttons stay faded until you press Done.",Edit mode help line
 BetterToolbar.Grip,"Hover to open edit, search and recent. Drag to move this bar anywhere; drop it near the toolbar to dock it.",Tooltip of the six-dot handle of the quick bar
 BetterToolbar.ShowAll,Show all,Edit mode button that unhides every button
 BetterToolbar.Reset,Reset,Edit mode button that clears the layout (order returns to stock on the next load)
@@ -18,7 +18,7 @@ BetterToolbar.SettingSplitGroupsTooltip,"On: a group with many buildings opens a
 BetterToolbar.SettingMaxPerRow,Max buildings per row,Mod setting name
 BetterToolbar.SettingMaxPerRowTooltip,"0 = as wide as the toolbar. A group wider than this splits into the fewest rows that fit, with the buildings spread evenly (31 with max 10: 8, 8, 8, 7).",Mod setting tooltip
 BetterToolbar.SettingRowPerMod,Mod buildings on their own rows,Mod setting name
-BetterToolbar.SettingRowPerModTooltip,"In a split group, buildings are grouped by mod: base game first, then each mod starting on a new row. Needs ""Split big groups into rows"".",Mod setting tooltip
+BetterToolbar.SettingRowPerModTooltip,"In a split group, buildings are grouped by mod: base game first, then each mod starting on a new row. A group where you drop a building beside another mod's keeps your own order; switch this off and on to sort it again. Needs ""Split big groups into rows"".",Mod setting tooltip
 BetterToolbar.SettingGroupRows,Group button rows,Mod setting name
 BetterToolbar.SettingGroupRowsTooltip,Rows used for the group buttons in the middle of the toolbar.,Mod setting tooltip
 BetterToolbar.SettingBarWidth,Toolbar width,Mod setting name
@@ -106,3 +106,5 @@ BetterToolbar.Type.roofs,Roofs,Building type filter name
 BetterToolbar.Type.walls,Walls and fences,Building type filter name
 BetterToolbar.Type.seats,Seats,Building type filter name
 BetterToolbar.Type.signs,Statues and signs,Building type filter name
+BetterToolbar.SettingMoveOnlyInEdit,Move buttons only in edit mode,Mod setting name
+BetterToolbar.SettingMoveOnlyInEditTooltip,"On: toolbar buttons can be dragged only after a click on ""Edit toolbar"". Off: they can be dragged at any time.",Mod setting tooltip

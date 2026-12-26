@@ -27,7 +27,7 @@ namespace TimberbornBetterToolbar
         internal string Name;
         internal VisualElement Root;
         internal ToolButton Tool;          // null for a group button
-        internal ToolGroupButton Group;    // null for a tool button
+        internal ToolGroupButton Group;    // null for a tool button; both are null for a plain button (AddPlainButtons)
         internal string Container;         // order key of the row it sits in
         internal VisualElement Badges;     // edit-mode overlay
         internal List<string> Tags;        // filter tags of a building (ToolbarService.Filters.cs); null for other items
@@ -188,12 +188,18 @@ namespace TimberbornBetterToolbar
             var moddable = ModdableToolGroups.TryCreate();
             moddable?.AddGroupRows(groupRows, g => _byButton.TryGetValue(g, out var i) ? i : null);
             var ordinals = new Dictionary<string, int>();
+            var renamed = new Dictionary<string, string>();
             foreach (var tool in tools)
             {
                 var key = ToolKey(tool, moddable, ordinals);
+                var plant = PlantKey(tool.Tool);
+                if (key != null && plant != null) { renamed[key] = plant; key = plant; }
                 if (key == null || _byKey.ContainsKey(key)) continue;
                 Add(new Item { Key = key, Root = tool.Root, Tool = tool });
             }
+
+            foreach (var pair in ToolbarLayout.BuildingRenames(_byKey.Keys)) renamed[pair.Key] = pair.Value;
+            _layout.Rename(renamed);
 
             // Managed rows: the three sections of the bar and every group's row. Buttons anywhere else
             // (other mods' own panels) stay as they are.
@@ -203,6 +209,7 @@ namespace TimberbornBetterToolbar
             var right = _right = _barRoot.Q("RightSection");
             if (left != null) sections[left] = "left";
             if (right != null) sections[right] = "right";
+            AddPlainButtons(sections.Keys, moddable);
             foreach (var item in _items.ToList())
             {
                 var parent = item.Root?.parent;
@@ -221,9 +228,12 @@ namespace TimberbornBetterToolbar
                 _containerOf[parent] = item.Container;
             }
 
+            MoveToSavedSections(sections);
             foreach (var parent in _containerOf.Keys.ToList()) ApplyOrder(parent);
+            LogFixed(sections.Keys);
             var stock = _items.FirstOrDefault(i => i.Group != null)?.Root.resolvedStyle.height ?? float.NaN;
             if (!float.IsNaN(stock) && stock > 20) _size = Mathf.Round(stock / 2);
+            _rowPerMod = ToolbarSettings.RowPerMod;
             BuildQuickBar();
             RegisterDragHandlers();
             RefreshVisibility();
@@ -234,8 +244,53 @@ namespace TimberbornBetterToolbar
             ApplyLook();
             UpdateGroupPanel();
             Log.Info($"Ready: {_items.Count(i => i.Group != null)} groups, {_items.Count(i => i.Tool != null)} tools, " +
-                     $"{_containerOf.Count} rows, layout {_layoutPath}");
+                     $"{_items.Count(i => i.Tool == null && i.Group == null)} plain buttons, {_containerOf.Count} rows, layout {_layoutPath}");
             Log.Info("Bottom bar tree: " + Describe(_barRoot, 0));
+        }
+
+        // Buttons made from the game's button template that the game's own lists do not know: another mod's (Pipette Tool)
+        // and the game's menu button. Only their place changes; their click stays their own. They go by their picture.
+        private void AddPlainButtons(IEnumerable<VisualElement> sections, ModdableToolGroups moddable)
+        {
+            var numbers = new Dictionary<string, int>();
+            foreach (var root in sections.SelectMany(s => s.Children()).Where(c => !_byRoot.ContainsKey(c)).ToList())
+            {
+                if (root.Q("ToolImage") == null) continue;
+                var icon = FindIcon(root).value;
+                var name = icon.sprite != null ? icon.sprite.name : icon.texture != null ? icon.texture.name : root.name ?? "";
+                var id = moddable?.IdOf(root);
+                var key = !string.IsNullOrEmpty(id) ? "id:" + id : "el:" + name.Replace('|', ' ').Replace('\t', ' ');
+                numbers.TryGetValue(key, out int n);
+                numbers[key] = n + 1;
+                Add(new Item { Key = n == 0 ? key : key + "#" + n, Name = name, Root = root });
+                // The template's tooltip label shows until its owner hides it. Pipette Tool never uses it, so the label
+                // still has the template's own text and stays on screen.
+                if (root.Q<Label>("Tooltip") is Label unused && unused.text == "Tooltip") unused.style.display = DisplayStyle.None;
+            }
+        }
+
+        // Group buttons and tools the player moved to another section of the bar.
+        private void MoveToSavedSections(Dictionary<VisualElement, string> sections)
+        {
+            foreach (var item in _items)
+            {
+                if (item.Root.parent == null || !sections.ContainsKey(item.Root.parent)) continue;
+                var saved = _layout.SavedContainer(item.Key, item.Container, sections.Values);
+                if (saved == null || saved == item.Container) continue;
+                var target = sections.First(s => s.Value == saved).Key;
+                item.Root.RemoveFromHierarchy();
+                target.Insert(target.IndexOf(target.Children().LastOrDefault(_byRoot.ContainsKey)) + 1, item.Root);
+                item.Container = saved;
+                _containerOf[target] = saved;
+            }
+        }
+
+        // Elements of the bar this mod cannot move (other mods' own), for Player.log.
+        private void LogFixed(IEnumerable<VisualElement> sections)
+        {
+            var names = sections.SelectMany(s => s.Children()).Where(c => !_byRoot.ContainsKey(c) && c.name != "EndSpacer")
+                .Select(c => Describe(c, 2)).ToList();
+            if (names.Count > 0) Log.Info("Fixed in the bar: " + string.Join(", ", names));
         }
 
         // ---- Which mod a building comes from ----
@@ -283,7 +338,7 @@ namespace TimberbornBetterToolbar
             _items.Add(item);
             _byKey[item.Key] = item;
             _byRoot[item.Root] = item;
-            _byButton[(object)item.Tool ?? item.Group] = item;
+            if (((object)item.Tool ?? item.Group) is object button) _byButton[button] = item;
             var tooltip = item.Root.Q<Label>("Tooltip");
             if (tooltip == null) return;
             item.Root.RegisterCallback<MouseEnterEvent>(_ => LiftTooltip(item.Root, tooltip));
@@ -403,7 +458,7 @@ namespace TimberbornBetterToolbar
             _items.Remove(item);
             _byKey.Remove(item.Key);
             _byRoot.Remove(item.Root);
-            _byButton.Remove((object)item.Tool ?? item.Group);
+            if (((object)item.Tool ?? item.Group) is object button) _byButton.Remove(button);
         }
 
         // The group whose stock list holds this tool (for rows other mods build themselves).
@@ -439,6 +494,15 @@ namespace TimberbornBetterToolbar
             ordinals.TryGetValue(type, out var n);
             ordinals[type] = n + 1;
             return "t:" + type + "#" + n;
+        }
+
+        // Crops and trees share one tool type, and their number in the list changes with the faction and the mods, so they
+        // go by the plant's name. Null for other tools.
+        private static string PlantKey(object tool)
+        {
+            if (tool?.GetType().Name != "PlantingTool") return null;
+            try { return "plant:" + Reflect.Get<string>(Reflect.Get<object>(tool, "PlantableSpec"), "TemplateName"); }
+            catch (Exception e) { Log.Warning("Plant name not read: " + e.Message); return null; }
         }
 
         private string NameOf(Item item)
@@ -539,7 +603,7 @@ namespace TimberbornBetterToolbar
                 try
                 {
                     if (item.Tool != null) Reflect.Call(item.Tool, "UpdateToolVisibility");
-                    else Reflect.Call(item.Group, "OnDevModeToggledEvent", new object[] { null });
+                    else if (item.Group != null) Reflect.Call(item.Group, "OnDevModeToggledEvent", new object[] { null });
                 }
                 catch (Exception e)
                 {
@@ -629,7 +693,7 @@ namespace TimberbornBetterToolbar
             float want = 0;
             if (_openRow != null && _openRow.parent != _subSection && _openRow.worldBound.height > 0)
                 want = Math.Max(0, _subSection.worldBound.yMin - _openRow.worldBound.yMin);
-            if (float.IsNaN(want) || Math.Abs(want - _subMargin) <= 0.5f) return;
+            if (float.IsNaN(want) || Math.Abs(want - _subMargin) < 2.5f) return; // rounded places: see SteadyWidth
             _subMargin = want;
             _subSection.style.marginTop = want;
         }
@@ -656,11 +720,12 @@ namespace TimberbornBetterToolbar
             bool groupRow = parent == _middle || SideRow(parent);
             var visible = parent.Children().Where(Shown).ToList();
             float buttonWidth = visible.Count == 0 ? 0 : visible.Max(c => c.layout.width + c.resolvedStyle.marginLeft + c.resolvedStyle.marginRight);
+            buttonWidth = Steady(parent, buttonWidth);
             int fit = ButtonsAcrossToolbar(buttonWidth);
             // Buttons that start another mod's run of buildings begin a new row.
             var runStarts = new List<VisualElement>();
             var runs = new List<int>();
-            if (!groupRow && ToolbarSettings.RowPerMod && _sourceOf.Count > 0)
+            if (!groupRow && SortsBySource(parent))
             {
                 GroupBySource(parent);
                 visible = parent.Children().Where(Shown).ToList();
@@ -727,6 +792,20 @@ namespace TimberbornBetterToolbar
             // Left-aligned grid: only the last row may be shorter, and its buttons sit under the columns above.
             if (!groupRow) parent.style.justifyContent = Justify.FlexStart;
             if (spacer != null) spacer.style.display = DisplayStyle.None;
+        }
+
+        // A row's buildings are sorted by mod until the player drops one among another mod's.
+        private bool SortsBySource(VisualElement row) =>
+            ToolbarSettings.RowPerMod && _sourceOf.Count > 0 && _containerOf.TryGetValue(row, out var kind) && !_layout.IsMixed(kind);
+
+        // Button width last used for a row (and for the main section's least width): see SteadyWidth.
+        private readonly Dictionary<VisualElement, float> _heldWidth = new Dictionary<VisualElement, float>();
+
+        private float Steady(VisualElement row, float measured)
+        {
+            if (float.IsNaN(measured) || measured <= 1) return measured;
+            _heldWidth.TryGetValue(row, out float held);
+            return _heldWidth[row] = ToolbarSettings.SteadyWidth(held, measured);
         }
 
         // Puts a group's buttons together by source: base game first, then each mod in the order it first appears.
@@ -1216,7 +1295,7 @@ namespace TimberbornBetterToolbar
                     {
                         VisualElement button = null;
                         if (entry.OnClick != null) button = MakeButton(entry.Icon != null ? new StyleBackground(entry.Icon) : new StyleBackground(StyleKeyword.Null), entry.Tooltip ?? entry.Id, entry.OnClick);
-                        else if (Resolve(entry.ButtonKey) is Item item && (item.Tool == null || ToolEnabled(item.Tool))) button = Clone(item, false);
+                        else if (Resolve(entry.ButtonKey) is Item item && (item.Tool != null ? ToolEnabled(item.Tool) : item.Group != null)) button = Clone(item, false);
                         if (button == null) continue;
                         row.Add(button);
                         shown++;
@@ -1407,6 +1486,7 @@ namespace TimberbornBetterToolbar
         private void OnPointerDown(PointerDownEvent evt)
         {
             _swallowClick = false; // a drop that produced no click must not eat this new press
+            if (ToolbarSettings.MoveOnlyInEdit && !_editing) return;
             // Drag works in and out of edit mode; a press that does not move 10 px stays a normal click.
             if (evt.button != 0 || _panelDrag || _resizing || IsHandle(evt.target as VisualElement) || IsBadge(evt.target as VisualElement)) return;
             if (!TryFindDraggable(evt.target as VisualElement, out _dragRoot, out _dragKey, out _dragContainer)) return;
@@ -1556,6 +1636,9 @@ namespace TimberbornBetterToolbar
             // A setting that resizes the toolbar must not move the settings away from under the mouse.
             if (_settingsOpen && _hold == null && _quickBar.worldBound.Contains(_pointer))
                 _hold = new Vector2(_quickBar.worldBound.xMin, _quickBar.worldBound.yMax);
+            // "Mod buildings on their own rows" switched on: every group is sorted by mod again.
+            if (ToolbarSettings.RowPerMod && !_rowPerMod) { _layout.ClearMixed(); _layout.SaveIfChanged(_layoutPath); }
+            _rowPerMod = ToolbarSettings.RowPerMod;
             ApplyQuickBarSettings();
             ApplyRows();
             RebuildButtons();
@@ -1563,6 +1646,8 @@ namespace TimberbornBetterToolbar
             UpdateGroupPanel();
             RefreshSettingsBox();
         }
+
+        private bool _rowPerMod = true; // the setting at the last change
 
         // Ends when the mouse leaves the quick bar or the settings close: it goes back to its own place.
         private void FollowHold(Vector2 position, bool pressed)

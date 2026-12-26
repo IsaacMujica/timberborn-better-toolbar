@@ -1,7 +1,7 @@
 ID,Text,Comment
 BetterToolbar.Edit,Editar barra de herramientas,Tooltip of the pencil button (edit mode off)
 BetterToolbar.Done,Terminar edición,Tooltip of the pencil button (edit mode on)
-BetterToolbar.EditHint,"Modo edición: - oculta un botón, + lo vuelve a mostrar, * fija una herramienta en favoritos. Arrastra un botón para moverlo dentro de su fila, o a la barra de favoritos para fijarlo. Los botones ocultos siguen atenuados hasta que pulses Terminar edición.",Edit mode help line
+BetterToolbar.EditHint,"Modo edición: - oculta un botón, + lo vuelve a mostrar, * fija una herramienta en favoritos. Arrastra un botón para moverlo en su fila o a otra parte de la barra, o a la barra de favoritos para fijarlo. Los botones ocultos siguen atenuados hasta que pulses Terminar edición.",Edit mode help line
 BetterToolbar.Grip,"Pasa el cursor para abrir edición, búsqueda y recientes. Arrastra para mover esta barra a cualquier lugar; suéltala cerca de la barra de herramientas para acoplarla.",Tooltip of the six-dot handle of the quick bar
 BetterToolbar.ShowAll,Mostrar todo,Edit mode button that unhides every button
 BetterToolbar.Reset,Restablecer,Edit mode button that clears the layout (order returns to stock on the next load)
@@ -18,7 +18,7 @@ BetterToolbar.SettingSplitGroupsTooltip,"Activado: un grupo con muchos edificios
 BetterToolbar.SettingMaxPerRow,Máximo de edificios por fila,Mod setting name
 BetterToolbar.SettingMaxPerRowTooltip,"0 = tan ancho como la barra. Un grupo más ancho que esto se divide en las menos filas que quepan, con los edificios repartidos (31 con máximo 10: 8, 8, 8, 7).",Mod setting tooltip
 BetterToolbar.SettingRowPerMod,Edificios de mods en filas propias,Mod setting name
-BetterToolbar.SettingRowPerModTooltip,"En un grupo dividido, los edificios se agrupan por mod: primero el juego base, luego cada mod en una fila nueva. Requiere ""Dividir grupos grandes en filas"".",Mod setting tooltip
+BetterToolbar.SettingRowPerModTooltip,"En un grupo dividido, los edificios se agrupan por mod: primero el juego base, luego cada mod en una fila nueva. Un grupo donde sueltas un edificio junto a uno de otro mod conserva tu propio orden; desactiva y activa esta opción para volver a ordenarlo. Requiere ""Dividir grupos grandes en filas"".",Mod setting tooltip
 BetterToolbar.SettingGroupRows,Filas de botones de grupo,Mod setting name
 BetterToolbar.SettingGroupRowsTooltip,Filas usadas para los botones de grupo en el centro de la barra.,Mod setting tooltip
 BetterToolbar.SettingBarWidth,Ancho de la barra,Mod setting name
@@ -106,3 +106,5 @@ BetterToolbar.Type.roofs,Techos,Building type filter name
 BetterToolbar.Type.walls,Muros y vallas,Building type filter name
 BetterToolbar.Type.seats,Asientos,Building type filter name
 BetterToolbar.Type.signs,Estatuas y letreros,Building type filter name
+BetterToolbar.SettingMoveOnlyInEdit,Mover botones solo al editar,Mod setting name
+BetterToolbar.SettingMoveOnlyInEditTooltip,"Activado: los botones solo se arrastran después de pulsar ""Editar barra de herramientas"". Desactivado: se pueden arrastrar siempre.",Mod setting tooltip

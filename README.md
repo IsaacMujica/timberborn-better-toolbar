@@ -33,9 +33,10 @@ The pencil button in the quick bar starts it. **-** hides a group or building, *
 
 ### Dragging
 
-It works in and out of edit mode. A press that moves less than 10 pixels stays a click.
+It works in and out of edit mode, unless **Move buttons only in edit mode** is on. A press that moves less than 10 pixels stays a click.
 
-- Any toolbar button moves inside its row.
+- Any toolbar button moves inside its row. Group buttons and tools also move between the left, middle and right parts of the toolbar.
+- Pipette Tool's button and the game's menu button can be moved and hidden too. What a click on them does stays the same.
 - Any tool can be dropped on the favorites bar to pin it, search results, recent tools and section buttons included.
 - A copy of the button follows the mouse, and a gold line shows where it will land.
 - The game's next and previous tool keys skip hidden buttons and follow your order.
@@ -44,7 +45,7 @@ It works in and out of edit mode. A press that moves less than 10 pixels stays a
 
 ### Rows
 
-A group wider than the toolbar opens as a left-aligned grid with even rows. Base game buildings come first, then each mod's buildings start a new row. The mod is read from the game's own record of where each blueprint came from. The rows are counted again when you hide or show buttons.
+A group wider than the toolbar opens as a left-aligned grid with even rows. Base game buildings come first, then each mod's buildings start a new row. The mod is read from the game's own record of where each blueprint came from. The rows are counted again when you hide or show buttons. If you drop a building beside another mod's, that group keeps your own order from then on. Turn **Mod buildings on their own rows** off and on to sort it by mod again.
 
 ![The Storage group in rows, with the base game first and mod buildings below](pictures/04-group-rows.png)
 
@@ -77,7 +78,9 @@ You can also pick your own background and border colors in the settings: click o
 
 ### Where your layout is stored
 
-`%USERPROFILE%\AppData\LocalLow\Mechanistry\Timberborn\BetterToolbar\layout.txt`, with the settings in `settings.txt` next to it. With Mod Settings installed, Mod Settings keeps the values.
+`%USERPROFILE%\AppData\LocalLow\Mechanistry\Timberborn\BetterToolbar\layout.txt`, with the settings in `settings.txt` next to it. With Mod Settings installed, Mod Settings keeps the values. The layout before the last save stays next to it as `layout.txt.bak`, and it is used when `layout.txt` is damaged.
+
+Buttons that aren't in the game now, such as the other faction's or those of a mod that is off, keep their saved place. Buildings renamed in Decor and Leisure 0.31.1 keep their place, favorites and filters.
 
 ### Changes to the game
 
@@ -99,6 +102,7 @@ The gear button next to the pencil opens them in the game. Changes are saved at 
 | Split big groups into rows | on | Off opens every group as one row |
 | Max buildings per row | 0 | 0 is as wide as the toolbar; up to 30 |
 | Mod buildings on their own rows | on | Each mod starts a new row |
+| Move buttons only in edit mode | off | On, buttons can be dragged only after a click on the pencil |
 | Group button rows | 1 | 1 to 4 |
 | Toolbar width | 0 | 0 is automatic |
 | Show quick bar | on | Can only be hidden when Mod Settings is installed, because you need it to turn the bar back on |
@@ -169,8 +173,9 @@ the same id as a blueprint section replaces it. All calls on the main thread.
 
 ## Known limits
 
+- 0.6.11 was checked in the game with both factions, next to many other mods, at 80% UI scale only.
 - "Reset" restores hidden buttons, favorites and recent tools at once. The base game button order comes back the next time a save is loaded.
-- Without Moddable Tool Groups, non-building tools from other mods are remembered by type and position. If another mod adds more tools of the same type, their saved order or hiding can shift.
+- Without Moddable Tool Groups, other mods' tools that aren't buildings, crops or trees are remembered by type and position. If another mod adds more tools of the same type, their saved order or hiding can shift.
 - For supported mods that group their designs, the search knows the group names in English only. Design names are searched in your game's language.
 
 ## Build it yourself
@@ -199,7 +204,7 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.6.8. The version history is in the Workshop page's Change Notes.
+- Version described: 0.6.11. The version history is in the Workshop page's Change Notes.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.

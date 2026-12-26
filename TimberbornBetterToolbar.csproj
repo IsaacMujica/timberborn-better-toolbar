@@ -2,7 +2,7 @@
   <!-- Game and Harmony DLLs are referenced in place (Private=false); nothing from the game is copied into this repo or the package. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.6.8.0</Version>
+    <Version>0.6.11.0</Version>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <LangVersion>latest</LangVersion>
     <!-- No path of the build PC in the DLL. -->

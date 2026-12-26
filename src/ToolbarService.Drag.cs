@@ -87,13 +87,19 @@ namespace TimberbornBetterToolbar
                 target = NearestInOwnRow(dragged, position, IsRowButton, out beside);
                 targetContainer = dragContainer;
             }
-            if (target == null || target == dragged || targetContainer != dragContainer) return none;
+            if (target == null || target == dragged) return none;
             var parent = dragged.parent;
-            if (parent == null || target.parent != parent) return none;
-            // Buildings of several sources: the row sorts them by source again, so a building lands only beside its own source.
-            if (MixesSources(parent) && SourceOf(target) != SourceOf(dragged)) return none;
+            if (parent == null || target.parent == null) return none;
+            if (target.parent != parent || targetContainer != dragContainer)
+            {
+                // Between the left, middle and right sections of the bar. The last button of a section stays: an empty
+                // section has no size to drop it back on.
+                if (!IsSection(parent) || !IsSection(target.parent) || !_byRoot.ContainsKey(target) || parent.Children().Count(Shown) < 2) return none;
+            }
             return new DropSpot { Kind = DropKind.Beside, Target = target, After = beside };
         }
+
+        private bool IsSection(VisualElement row) => row != null && (row == _left || row == _middle || row == _right);
 
         private bool IsRowButton(VisualElement element) => _byRoot.ContainsKey(element) || element.userData is string;
 
@@ -112,11 +118,9 @@ namespace TimberbornBetterToolbar
             return index < 0 ? null : items[index];
         }
 
-        // Building rows (not the groups' rows, not the filter strip) that hold more than one source: GroupBySource sorts them.
-        private bool MixesSources(VisualElement row) =>
-            ToolbarSettings.RowPerMod && _sourceOf.Count > 0
-            && _containerOf.TryGetValue(row, out var kind) && kind.StartsWith("in:", StringComparison.Ordinal)
-            && row.Children().Where(Shown).Select(c => SourceOf(c)).Distinct().Count() > 1;
+        // A building dropped beside one of another mod in a row that is sorted by mod (GroupBySource).
+        private bool LeavesItsMod(VisualElement dragged, VisualElement target) =>
+            _byRoot.ContainsKey(target) && !IsSection(target.parent) && SortsBySource(target.parent) && SourceOf(target) != SourceOf(dragged);
 
         // Does the drop change the order at all? A spot that leaves the button where it is gets no mark.
         private static bool Moves(VisualElement dragged, DropSpot spot)
@@ -153,13 +157,20 @@ namespace TimberbornBetterToolbar
                     RebuildButtons();
                     return;
                 case DropKind.Beside:
-                    var parent = dragged.parent;
-                    parent.Remove(dragged);
+                    var parent = spot.Target.parent;
+                    if (LeavesItsMod(dragged, spot.Target)) _layout.SetMixed(_containerOf[parent]); // the player's own order from now on
+                    if (parent != dragged.parent && _byRoot.TryGetValue(dragged, out var moved))
+                    {
+                        _layout.RemoveFromOrder(moved.Container, moved.Key);
+                        moved.Container = _containerOf[parent];
+                    }
+                    dragged.RemoveFromHierarchy();
                     parent.Insert(parent.IndexOf(spot.Target) + (spot.After ? 1 : 0), dragged);
                     if (dragContainer == FilterContainer()) _layout.SetOrder(dragContainer, parent.Children().Where(IsFilter).Select(TagOf).ToList());
                     else if (dragContainer == ToolbarLayout.FavoritesContainer) _layout.SetFavoriteOrder(parent.Children().Select(c => c.userData as string).Where(k => k != null));
                     else SaveOrder(parent);
                     _layout.SaveIfChanged(_layoutPath);
+                    WrapRowsSoon();
                     return;
             }
         }
